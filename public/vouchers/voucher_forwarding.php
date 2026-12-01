@@ -2666,6 +2666,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
             particularsEl.readOnly = true;
             particularsEl.setAttribute('required', 'required');
         }
+        setPayeeFieldEditable(false);
     }
 
     function enableVoucherDetailEditing() {
@@ -2700,6 +2701,17 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
 
     function isVoucherDetailEditRole() {
         return targetArray2.includes('ICU') || isAmountEditRole();
+    }
+
+    function isAccountingPayeeEditRole() {
+        return targetArray2.includes('Accounting Unit') ||
+            targetArray2.includes('Processor');
+    }
+
+    function setPayeeFieldEditable(editable) {
+        var el = document.getElementById('payee');
+        if (!el) return;
+        el.readOnly = !editable;
     }
 
     // Get all buttons with class 'btn-forward'
@@ -2835,6 +2847,9 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
             }
 
             resetVoucherDetailEditing();
+            if (isAccountingPayeeEditRole()) {
+                setPayeeFieldEditable(true);
+            }
 
             const amountPrimaryBlock = document.querySelector('.amount_primary_block');
             const originalContainer = document.querySelector('.original_charged_container');

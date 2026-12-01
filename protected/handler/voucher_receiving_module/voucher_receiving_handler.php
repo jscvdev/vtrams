@@ -101,6 +101,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         || voucher_user_has_designation($editAmountDesignations, 'Cashier');
                     $canEditVoucherDetails = $canEditVoucherAmount
                         || voucher_user_has_designation($editAmountDesignations, 'ICU');
+                    $canEditPayee = voucher_user_has_designation($editAmountDesignations, 'Accounting Unit')
+                        || voucher_user_has_designation($editAmountDesignations, 'Processor');
 
                     if (!$canEditVoucherDetails) {
                         echo "<script>process_functionAlert('You are not authorized to edit vouchers.', 'voucher_receiving_redirect')</script>";
@@ -119,6 +121,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     } elseif ($canEditVoucherDetails) {
                         $variables_to_check['voucher_date'] = $voucher_date;
+                    }
+
+                    if ($canEditPayee) {
+                        $variables_to_check['payee'] = $payee;
                     }
 
                     $result = is_voucher_receiving_required_data_empty($variables_to_check);
@@ -158,6 +164,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $action,
                                 $datetime_action
                             );
+                        }
+
+                        if ($canEditPayee) {
+                            update_voucher_receiving_payee($pdo, $processing_no, $payee);
                         }
 
                         $canEditOrsNo = voucher_user_has_designation($editAmountDesignations, 'Budget Unit')

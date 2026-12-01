@@ -216,6 +216,11 @@ function update_voucher_receiving_details(
     return $result;
 }
 
+function update_voucher_receiving_payee(object $pdo, string $processing_no, string $payee): array
+{
+    return update_voucher_payee($pdo, $processing_no, $payee);
+}
+
 function get_voucher_receiver_name_by_role(object $pdo, string $role, string $office = ''): string
 {
     $receiverName = get_employee_name_by_designation($pdo, $role, $office);

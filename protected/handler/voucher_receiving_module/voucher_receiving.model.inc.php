@@ -564,6 +564,35 @@ function update_voucher_details(
     ];
 }
 
+/**
+ * @return array{updated: bool}
+ */
+function update_voucher_payee(object $pdo, string $processing_no, string $payee): array
+{
+    $payee = trim($payee);
+    $query = 'UPDATE voucher_receiving SET payee = :payee WHERE processing_no = :processing_no';
+    $statement = $pdo->prepare($query);
+    $statement->bindValue(':payee', $payee, PDO::PARAM_STR);
+    $statement->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
+    $statement->execute();
+
+    $vouchersQuery = 'UPDATE vouchers SET payee = :payee WHERE processing_no = :processing_no';
+    $vouchersStatement = $pdo->prepare($vouchersQuery);
+    $vouchersStatement->bindValue(':payee', $payee, PDO::PARAM_STR);
+    $vouchersStatement->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
+    $vouchersStatement->execute();
+
+    $trackingQuery = 'UPDATE voucher_tracking SET payee = :payee WHERE processing_no = :processing_no';
+    $trackingStatement = $pdo->prepare($trackingQuery);
+    $trackingStatement->bindValue(':payee', $payee, PDO::PARAM_STR);
+    $trackingStatement->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
+    $trackingStatement->execute();
+
+    return [
+        'updated' => $statement->rowCount() > 0,
+    ];
+}
+
 function get_employee_name_by_designation(object $pdo, string $designation, string $office = ''): ?string
 {
     $query = "SELECT TRIM(CONCAT_WS(' ',
