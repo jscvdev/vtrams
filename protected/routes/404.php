@@ -14,7 +14,7 @@ $iconUrl = error_page_asset_url('public/assets/icons/DENR3.ico');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PENRO-DTS</title>
+    <title>Access Denied</title>
     <link rel="stylesheet" href="<?php echo htmlspecialchars($cssUrl, ENT_QUOTES, 'UTF-8'); ?>">
     <link rel="shortcut icon" href="<?php echo htmlspecialchars($iconUrl, ENT_QUOTES, 'UTF-8'); ?>">
 </head>
