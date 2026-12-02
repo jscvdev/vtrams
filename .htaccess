@@ -14,9 +14,12 @@ DirectoryIndex public/documents/index.php
     RewriteBase /vtrams/
 
     # Show /vtrams/page.php instead of /vtrams/public/{vouchers|utilities|documents}/page.php
+    # GET only: POST (slip template, forms) must not be converted to GET by a 302.
+    RewriteCond %{REQUEST_METHOD} GET [NC]
     RewriteCond %{THE_REQUEST} \s/+vtrams/public/(?:vouchers|utilities|documents)/([A-Za-z0-9_.-]+\.php)(?:[?\s]|$) [NC]
     RewriteRule ^public/(?:vouchers|utilities|documents)/([A-Za-z0-9_.-]+\.php)$ /vtrams/$1 [R=302,L,QSA]
 
+    RewriteCond %{REQUEST_METHOD} GET [NC]
     RewriteCond %{THE_REQUEST} \s/+vtrams/public/([A-Za-z0-9_.-]+\.php)(?:[?\s]|$) [NC]
     RewriteRule ^public/([A-Za-z0-9_.-]+\.php)$ /vtrams/$1 [R=302,L,QSA]
 

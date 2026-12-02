@@ -7,7 +7,7 @@ require_once __DIR__ . '/../protected/page_title_helper.inc.php';
 require_once __DIR__ . '/../protected/core/components/helpers/asset_version_helper.inc.php';
 require_once __DIR__ . '/../protected/core/components/redirects/redirect_config.inc.php';
 
-$kioskPageBaseHref = htmlspecialchars(rtrim(redirect_base_url(), '/') . '/kiosk/', ENT_QUOTES, 'UTF-8');
+$kioskPageBaseHref = htmlspecialchars(rtrim(redirect_base_url(), '/') . '/kiosk/index.php', ENT_QUOTES, 'UTF-8');
 $kioskHomeUrl = htmlspecialchars(public_page_url('kiosk.php'), ENT_QUOTES, 'UTF-8');
 
 /** @var PageTitleHelper $pageTitleHelper */

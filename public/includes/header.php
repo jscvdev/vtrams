@@ -114,6 +114,9 @@ $header_text = $pageTitleHelper->getHeaderText();
         content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <base href="<?php echo $vtramsPageBaseHref; ?>">
+    <script>
+        window.VTRAMS_APP_BASE = <?php echo json_encode(rtrim(redirect_base_url(), '/'), JSON_UNESCAPED_SLASHES); ?>;
+    </script>
     <title><?php echo htmlspecialchars($browser_title, ENT_QUOTES, 'UTF-8'); ?></title>
     <?php if (function_exists('vtrams_csrf_token')): ?>
     <meta name="csrf-token" content="<?php echo htmlspecialchars(vtrams_csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">

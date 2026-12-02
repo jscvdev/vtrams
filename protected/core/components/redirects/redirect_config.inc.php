@@ -48,8 +48,9 @@ if (!function_exists('public_page_url')) {
 
 if (!function_exists('vtrams_page_base_href')) {
     /**
-     * Real public-folder URL for &lt;base href&gt; so relative CSS/JS/images
+     * Real public-file URL for &lt;base href&gt; so relative CSS/JS/images
      * still resolve when the address bar uses a short /vtrams/page.php URL.
+     * Includes the filename so "?page=" pagination stays on the current script.
      */
     function vtrams_page_base_href(): string
     {
@@ -59,17 +60,19 @@ if (!function_exists('vtrams_page_base_href')) {
         $appPath = rtrim($appPath, '/');
 
         if ($publicRoot !== '' && $scriptFile !== '' && str_starts_with($scriptFile, $publicRoot)) {
-            $rel = substr($scriptFile, strlen($publicRoot));
-            $dir = str_replace('\\', '/', dirname($rel));
-            if ($dir === '/' || $dir === '.') {
+            $rel = str_replace('\\', '/', substr($scriptFile, strlen($publicRoot)));
+            if ($rel === '' || $rel === '/') {
                 return $appPath . '/public/';
             }
+            if ($rel[0] !== '/') {
+                $rel = '/' . $rel;
+            }
 
-            return $appPath . '/public' . $dir . '/';
+            return $appPath . '/public' . $rel;
         }
 
         $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-        if (preg_match('#^(.*?/public/(?:vouchers|utilities|documents)/)#', $scriptName, $m)) {
+        if (preg_match('#^(.*?/public/(?:vouchers|utilities|documents)/[^/]+\.php)$#', $scriptName, $m)) {
             return $m[1];
         }
 

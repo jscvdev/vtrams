@@ -1524,7 +1524,7 @@ function session_contains_phrase($phrase)
         }
 
         function listUrl(page) {
-            var u = '../../protected/handler/fetch_handlers/fetch_my_vouchers.php?page=' + encodeURIComponent(String(page))
+            var u = (window.VTRAMS_APP_BASE || '') + '/protected/handler/fetch_handlers/fetch_my_vouchers.php?page=' + encodeURIComponent(String(page))
                 + '&per_page=' + encodeURIComponent(String(perPage));
             if (String(searchQ || '').trim() !== '') {
                 u += '&q=' + encodeURIComponent(searchQ);

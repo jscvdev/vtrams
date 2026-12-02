@@ -174,7 +174,9 @@ window.isEncodedVoucherForwardSubmit = isEncodedVoucherForwardSubmit;
 
   async function fetchSlipHtml(data) {
     const body = serializeForPost(data);
-    const response = await fetch('forward_slip_template.php', {
+    const appBase = (typeof window.VTRAMS_APP_BASE === 'string') ? window.VTRAMS_APP_BASE.replace(/\/$/, '') : '';
+    const templateUrl = appBase !== '' ? (appBase + '/forward_slip_template.php') : 'forward_slip_template.php';
+    const response = await fetch(templateUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',

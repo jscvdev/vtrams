@@ -7,10 +7,15 @@ if (!function_exists('get_redirect_map_js_json')) {
 <style>
     #confirm {
         display: none;
-        border: 1px solid lightslategrey;
+        border: none;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
         position: fixed;
         width: 400px;
-        height: 150px;
+        max-width: calc(100vw - 24px);
+        height: auto;
+        min-height: 150px;
         left: 50%;
         top: 10%;
         transform: translate(-50%, -10%);
@@ -18,6 +23,16 @@ if (!function_exists('get_redirect_map_js_json')) {
         box-sizing: border-box;
         text-align: center;
         z-index: 99999;
+    }
+
+    .footer_custom_alert-box {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 8px 8px;
+        overflow: hidden;
     }
 
     .footer_custom_alert-box button {
@@ -31,8 +46,9 @@ if (!function_exists('get_redirect_map_js_json')) {
         text-align: center;
         width: 60px;
         cursor: pointer;
-        float: right;
-        margin: 0 5px 5px 0;
+        float: none;
+        margin: 0;
+        flex-shrink: 0;
     }
 
     #confirm .message {
@@ -42,29 +58,35 @@ if (!function_exists('get_redirect_map_js_json')) {
 
     .top_custom_alert-box {
         background: #3B4850;
-        border-radius: 8px 8px 0 0;
+        border-radius: 0;
         width: 100%;
         height: 30px;
+        min-height: 30px;
         display: flex;
         flex-direction: row;
+        align-items: center;
+        box-sizing: border-box;
+        overflow: hidden;
     }
 
     .top_custom_alert-box span {
-        float: left;
+        float: none;
         color: ghostwhite;
         margin-left: 5px;
-        margin-top: 7px;
+        margin-top: 0;
         font-size: 12px;
     }
 
     .top_custom_alert-box i {
         color: #ffffff;
-        margin-top: 5px;
+        margin-top: 0;
         margin-right: 5px;
         font-size: 17px;
-        float: right;
+        float: none;
         display: flex;
         flex-direction: row;
+        cursor: pointer;
+        flex-shrink: 0;
     }
 
     .custom_alert-box {
@@ -72,14 +94,23 @@ if (!function_exists('get_redirect_map_js_json')) {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        width: 100%;
+        min-height: 150px;
         height: 100%;
+        margin: 0;
+        padding: 0;
+        border: 1px solid lightslategrey;
         border-radius: 8px;
+        overflow: hidden;
+        box-sizing: border-box;
     }
 
     .body_custom_alert-box {
         flex: 1;
         align-content: center;
         font-weight: 600;
+        min-height: 0;
+        overflow: hidden;
     }
 
     .cd-box {
@@ -93,6 +124,11 @@ if (!function_exists('get_redirect_map_js_json')) {
 
     .title-box {
         flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-width: 0;
+        padding-right: 4px;
     }
 
     .circular-design {
