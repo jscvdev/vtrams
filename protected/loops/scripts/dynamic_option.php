@@ -1,4 +1,4 @@
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', () => {
         const officeToSelect = document.getElementById('office_to');
         const documentToSelect = document.getElementById('document_to');

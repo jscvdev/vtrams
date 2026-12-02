@@ -22,7 +22,7 @@ foreach ($tableData as $row) {
 }
 $formatted_total = format_amount_display($total_amount);
 
-echo "<script>console.log('.$total_amount.')</script>";
+echo "<script " . vtrams_csp_nonce_attr() . ">console.log('.$total_amount.')</script>";
 
 function numberToWords($num) {
     $words = [

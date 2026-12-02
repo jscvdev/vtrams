@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../protected/core/components/helpers/audit_helper.in
 AuditHelper::logPageView('Designations');
 
 if (!AccessControl::canAccessSystemUtilities()) {
-    echo "<script>process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
     die();
 }
 include('../../protected/core/components/notifications/err_handler_custom_alert.php');
@@ -14,11 +14,11 @@ require_once __DIR__ . '/../../protected/core/components/security/filter_input.i
 require_once __DIR__ . '/../../protected/core/components/helpers/cursor_pagination_helper.php';
 
 if (isset($_SESSION['designation_success'])) {
-    echo "<script>err_handler_functionAlert('" . addslashes($_SESSION['designation_success']) . "', 'designation_success')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">err_handler_functionAlert('" . addslashes($_SESSION['designation_success']) . "', 'designation_success')</script>";
     unset($_SESSION['designation_success']);
 }
 if (isset($_SESSION['designation_error'])) {
-    echo "<script>err_handler_functionAlert('" . addslashes($_SESSION['designation_error']) . "', 'designation_err')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">err_handler_functionAlert('" . addslashes($_SESSION['designation_error']) . "', 'designation_err')</script>";
     unset($_SESSION['designation_error']);
 }
 
@@ -117,7 +117,7 @@ try {
     <div class="voucher-card voucher-card--filter">
         <div class="filter-toolbar">
             <div class="filter-left">
-                <form method="GET" action="" id="designationsFilterForm" class="filter-toolbar-form" onsubmit="return false;">
+                <form method="GET" action="" id="designationsFilterForm" class="filter-toolbar-form" data-prevent-submit>
                     <div class="filter-chips" aria-label="Filter tools">
                         <a class="filter-icon-btn" href="designations.php" aria-label="Home">
                         </a>
@@ -226,7 +226,7 @@ try {
                             <td data-label="visibility_raw" class="hidden"><?php echo htmlspecialchars($row['visibility'] ?? '1'); ?></td>
                             <td data-label=""><button class="btn-target btn success popupForm-edit_user" type="button" id="btn_edit_designation">Edit</button></td>
                             <td data-label="Delete">
-                                <a onclick="if(!confirm('Are you sure you want to delete this designation?')) return false;"
+                                <a data-confirm-nav="Are you sure you want to delete this designation?"
                                     href="../../protected/handler/designation_module/delete_designation_handler.inc.php?deleteid=<?php echo (int)$row['id']; ?>"
                                     class="btn danger">Delete</a>
                             </td>
@@ -293,9 +293,9 @@ try {
     </div>
 </div>
 
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         var filterInput = document.getElementById('filterInput');
         if (filterInput) {
@@ -372,7 +372,7 @@ try {
     });
 </script>
 <?php if ($invalidSearch): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('Invalid search: remove special characters or shorten your query.', 'warning', 2600);
@@ -380,7 +380,7 @@ try {
     });
 </script>
 <?php elseif (trim($rawQ) !== '' && $q !== '' && $displayTotal < 1): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('No matching designations for your search.', 'warning', 2200);

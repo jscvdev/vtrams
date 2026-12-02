@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../protected/core/components/helpers/sort_order_help
 AuditHelper::logPageView('Types');
 
 if (!AccessControl::canAccessSystemUtilities()) {
-    echo "<script>process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
     die();
 }
 
@@ -497,7 +497,7 @@ $type_visible = count($type_rows);
                                 <button class="btn success" type="submit">Save</button>
                             </div>
                         </form>
-                        <form method="post" onsubmit="return confirm('Delete this voucher type setting?');" class="typ-edit-actions">
+                        <form method="post" data-confirm="Delete this voucher type setting?" class="typ-edit-actions">
                             <input type="hidden" name="token" value="<?php echo $_SESSION['token']; ?>">
                             <input type="hidden" name="action" value="type_delete">
                             <input type="hidden" name="id" value="<?= $rowId ?>">
@@ -510,6 +510,6 @@ $type_visible = count($type_rows);
     </div>
 </div>
 
-<script src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
 </body>
 </html>

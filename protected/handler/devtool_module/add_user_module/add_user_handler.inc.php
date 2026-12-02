@@ -160,21 +160,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                 if ($temp_dump) {
                     $_SESSION['error_add_user'] = $temp_dump;
-                    echo "<script>process_functionAlert('Add user failed!', 'edit_account_err')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Add user failed!', 'edit_account_err')</script>";
                     die();
                 } else {
                     //LOOP FORMATTED DESIGNATION -> IF ===/ CONTAINS SPECIFIC DESIGNATION (OIC) -> UPDATE USER ACC IF ELSE
                     if (update_designation_limit($pdo, $udc, $formattedDesignation, $fullName, $office) !== false) {
                         add_new_account($pdo, $emp_id, $emp_fn, $emp_mi, $emp_ln, $hashedPwd, $section, $division, $formattedDesignation, $access_level, $udc, $office, $emp_tag);
-                        echo "<script>process_functionAlert('Add user success!', 'developer_edit_success')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Add user success!', 'developer_edit_success')</script>";
                         die();
                     } else {
-                        echo "<script>process_functionAlert('Add user failed!', 'developer_edit_failed')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Add user failed!', 'developer_edit_failed')</script>";
                         die();
                     }
                 }
             } else {
-                echo "<script>process_functionAlert('Add user account: Wrong Module Used!', 'developer_edit_err')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Add user account: Wrong Module Used!', 'developer_edit_err')</script>";
                 die();
             }
         } catch (PDOException $e) {

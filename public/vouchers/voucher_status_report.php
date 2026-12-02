@@ -1059,9 +1059,9 @@ $statusReportRowMetaLabel = $isDefaultPreview
 </div>
 <div class="overlay voucher-premium-overlay" id="statusReportOverlay" style="display:none;"></div>
 
-<script src="../../protected/js/amount_helper.js"></script>
-<script src="../../protected/js/voucher_process_history_display.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher_process_history_display.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const entries = <?php echo $entriesJson ?: '[]'; ?>;
         const initialQuery = <?php echo json_encode(trim($rawSearch), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
@@ -1656,8 +1656,8 @@ $statusReportRowMetaLabel = $isDefaultPreview
         });
     })();
 </script>
-<script src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     if (typeof bindVoucherTableSequentialFilters === 'function') {
         bindVoucherTableSequentialFilters({
             onChange: function() {
@@ -1672,8 +1672,8 @@ $statusReportRowMetaLabel = $isDefaultPreview
         });
     }
 </script>
-<script src="../../protected/js/qr_scanner_search.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/qr_scanner_search.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var inp = document.getElementById('statusReportSearch');
         var form = inp && inp.closest('form');
@@ -1701,7 +1701,7 @@ $statusReportRowMetaLabel = $isDefaultPreview
         }
     })();
 </script>
-<script src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
 <?php require_once __DIR__ . '/../../protected/core/components/notifications/notification_flash.inc.php'; ?>
 </body>
 </html>

@@ -26,10 +26,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $statement->bindParam(":oic", $oic);
                 $statement->bindParam(":id", $id);
                 if ($statement->execute()) {
-                    echo "<script>alert('success'); window.location.href='../edit_form.php'</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">alert('success'); window.location.href='../edit_form.php'</script>";
                 }
             } else {
-                echo "<script>alert('Error3');</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">alert('Error3');</script>";
             }
         } catch (PDOException $e) {
             handler_handle_sql_error($e, 'developer_edit_err');

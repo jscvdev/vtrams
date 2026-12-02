@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_voucher_archiving'] = $temp_dump;
-                        echo "<script>process_functionAlert('Archive Error!', 'voucher_archive_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Archive Error!', 'voucher_archive_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     } else {
@@ -267,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         );
                     }
                 } else {
-                    echo "<script>process_functionAlert('Archive Error: Wrong Module Used!', 'voucher_archive_redirect')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Archive Error: Wrong Module Used!', 'voucher_archive_redirect')</script>";
                     $_SESSION['token'] = generateToken();
                     die();
                 }
@@ -282,7 +282,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         // Invalid token
-        echo "<script>process_functionAlert('Invalid token!', 'voucher_archive_redirect')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid token!', 'voucher_archive_redirect')</script>";
         $_SESSION['token'] = generateToken();
         die();
     }

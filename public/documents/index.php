@@ -100,7 +100,8 @@ $header_text = $pageTitleHelper->getHeaderText();
     </section>
 
     <!--=============== JS ===============-->
-    <script>
+    <?php asset_script('../../protected/js/csp_dom_events.js', __DIR__ . '/../../protected/js/csp_dom_events.js'); ?>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         /* Loader */
         function showLoader() {
             const l = document.getElementById('loaderModal');

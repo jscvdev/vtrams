@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                 if ($temp_dump) {
                     $_SESSION['error_pending_delete'] = $temp_dump;
-                    echo "<script>process_functionAlert('Delete Failed!', 'delete_pending_process_err')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Delete Failed!', 'delete_pending_process_err')</script>";
                     die();
                 } else {
                     // DATABASE STATEMENTS VIA MODE/CTRL
@@ -120,10 +120,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $action_by,
                         $document_encoded_by
                     );
-                    echo "<script>process_functionAlert('Delete success!', 'delete_pending_success')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Delete success!', 'delete_pending_success')</script>";
                 }
             } else {
-                echo "<script>process_functionAlert('Delete Error: Wrong module used!', 'delete_document_err')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Delete Error: Wrong module used!', 'delete_document_err')</script>";
             }
         } catch (PDOException $e) {
             handler_handle_sql_error($e, 'delete_pending_process_err');

@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../protected/handler/voucher_return_module/voucher_r
 require_once __DIR__ . '/../../protected/core/components/redirects/redirect_config.inc.php';
 
 if (!AccessControl::canAccessRetractApprovals()) {
-    echo '<script>window.location.href="' . htmlspecialchars(get_redirect_url('voucher'), ENT_QUOTES, 'UTF-8') . '";</script>';
+    echo '<script ' . vtrams_csp_nonce_attr() . '>window.location.href="' . htmlspecialchars(get_redirect_url('voucher'), ENT_QUOTES, 'UTF-8') . '";</script>';
     echo '<p>Redirecting...</p>';
     exit;
 }

@@ -8,7 +8,7 @@ AuditHelper::logPageView('Checklist');
 
 $target = explode(',', $_SESSION['logged_user_designation'] ?? '');
 if (!AccessControl::canAccessSystemUtilities()) {
-    echo "<script>process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
     die();
 }
 
@@ -661,7 +661,7 @@ $next_checklist_type_sort = sort_order_next_position($pdo, 'checklist_type_optio
                                         </label>
                                         <button class="btn success" type="submit">Save type</button>
                                     </form>
-                                    <form method="post" onsubmit="return confirm('Delete this voucher type and all checklist requirements?');" class="util-row-actions">
+                                    <form method="post" data-confirm="Delete this voucher type and all checklist requirements?" class="util-row-actions">
                                         <input type="hidden" name="token" value="<?php echo $_SESSION['token']; ?>">
                                         <input type="hidden" name="action" value="type_delete">
                                         <input type="hidden" name="id" value="<?= $typeId ?>">
@@ -734,7 +734,7 @@ $next_checklist_type_sort = sort_order_next_position($pdo, 'checklist_type_optio
                                                             </label>
                                                             <button class="btn success" type="submit">Save</button>
                                                         </form>
-                                                        <form method="post" onsubmit="return confirm('Delete this checklist requirement?');" class="util-row-actions">
+                                                        <form method="post" data-confirm="Delete this checklist requirement?" class="util-row-actions">
                                                             <input type="hidden" name="token" value="<?php echo $_SESSION['token']; ?>">
                                                             <input type="hidden" name="action" value="item_delete">
                                                             <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
@@ -756,7 +756,7 @@ $next_checklist_type_sort = sort_order_next_position($pdo, 'checklist_type_optio
     </div>
 </div>
 
-<script src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
 </body>
 
 </html>

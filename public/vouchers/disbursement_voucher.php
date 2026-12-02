@@ -70,8 +70,7 @@ function session_contains_phrase($phrase)
                             </div>
                             <div class="label-input__container number-input">
                                 <label for="">Amount</label>
-                                <input type="number" min="1" oninput="this.value =
- !!this.value && Math.abs(this.value) >= 1 ? Math.abs(this.value) : null" name="amount" value="1" placeholder="Amount" required>
+                                <input type="number" min="1" data-abs-min="1" name="amount" value="1" placeholder="Amount" required>
                             </div>
                             <div class="label-input__container">
                                 <label for="">Voucher Date</label>
@@ -616,7 +615,7 @@ function session_contains_phrase($phrase)
         </div>
     </div>
 </div>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const options_checker = document.getElementById('options_checker');
 
     if (options_checker) {
@@ -630,7 +629,7 @@ function session_contains_phrase($phrase)
     }
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const selectElements = document.querySelectorAll(".target_select"); // Get all select elements
     const sessionTest = "<?php echo $_SESSION['logged_user_designation']; ?>";
 
@@ -645,7 +644,7 @@ function session_contains_phrase($phrase)
     });
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const oic_checkbox = document.getElementById('oic_checker');
 
     if (oic_checkbox) {
@@ -669,7 +668,7 @@ function session_contains_phrase($phrase)
     }
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     $(document).ready(function() {
         $(".prioritized").each(function() {
             if ($(this).text() == "Urgent") {
@@ -680,9 +679,9 @@ function session_contains_phrase($phrase)
     });
 </script>
 <!--=============== MAIN.JS ===============!-->
-<script src="../../js/main.js"></script>
-<script src="../../js/popscript.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Get all buttons with class 'btn-forward'
     var buttons = document.querySelectorAll('.btn');
 
@@ -773,7 +772,7 @@ function session_contains_phrase($phrase)
     });
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const checkbox2 = document.getElementById('checker_priority');
 
     if (checkbox2) {

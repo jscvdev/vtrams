@@ -166,7 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                 if ($temp_dump) {
                     $_SESSION['error_update_account'] = $temp_dump;
-                    echo "<script>process_functionAlert('Edit Failed!', 'edit_account_err')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit Failed!', 'edit_account_err')</script>";
                     die();
                 } else {
                     $hasOicDesignation = false;
@@ -184,16 +184,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
 
                     if ($designationUpdated === false) {
-                        echo "<script>process_functionAlert('Edit Failed!', 'developer_edit_failed')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit Failed!', 'developer_edit_failed')</script>";
                         die();
                     }
 
                     update_user__account($pdo, $emp_id, $emp_fn, $emp_mi, $emp_ln, $hashedPwd, $section, $division, $formattedDesignation, $access_level, $udc, $office, $emp_tag);
-                    echo "<script>process_functionAlert('Edit Success!', 'developer_edit_success')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit Success!', 'developer_edit_success')</script>";
                     die();
                 }
             } else {
-                echo "<script>process_functionAlert('Edit Account: Wrong Module Used!', 'developer_edit_err')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit Account: Wrong Module Used!', 'developer_edit_err')</script>";
                 die();
             }
         } catch (PDOException $e) {

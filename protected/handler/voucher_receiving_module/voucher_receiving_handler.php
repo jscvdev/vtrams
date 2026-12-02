@@ -105,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         || voucher_user_has_designation($editAmountDesignations, 'Processor');
 
                     if (!$canEditVoucherDetails) {
-                        echo "<script>process_functionAlert('You are not authorized to edit vouchers.', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('You are not authorized to edit vouchers.', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     }
@@ -142,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     if ($temp_dump) {
                         $_SESSION['error_voucher_receiving'] = $temp_dump;
-                        echo "<script>process_functionAlert('Edit failed!', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit failed!', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     } else {
@@ -252,7 +252,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'voucher_date' => $voucher_date,
                         ], $_SESSION['logged_user_emp_name'] ?? null, $processing_no);
 
-                        echo "<script>process_functionAlert('Voucher updated successfully!', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Voucher updated successfully!', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     }
@@ -436,7 +436,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_voucher_receiving'] = $temp_dump;
-                        echo "<script>process_functionAlert('Forward failed!', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Forward failed!', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();;
                     } else {
@@ -621,7 +621,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $target = array_map('trim', explode(",", $_SESSION['logged_user_designation']));
                     if (in_array("Cashiers Unit", $target, true) || in_array("Cashier", $target, true)) {
-                        echo "<script>process_functionAlert('Transmit is not available for Cashiers. Use Archive instead.', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Transmit is not available for Cashiers. Use Archive instead.', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     }
@@ -668,7 +668,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_voucher_receiving'] = $temp_dump;
-                        echo "<script>process_functionAlert('Transmit failed!', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Transmit failed!', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();;
                     } else {
@@ -684,7 +684,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 );
                                 if ($receiverName === '') {
                                     $message = "Transmit failed: no employee is assigned to " . $selectedTransmitConfig['receiver_role'] . ".";
-                                    echo "<script>
+                                    echo "<script " . vtrams_csp_nonce_attr() . ">
                                         if (typeof showNotify === 'function') {
                                             showNotify(" . json_encode($message) . ", 'error', 3200);
                                             setTimeout(function () {
@@ -772,7 +772,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 ], $_SESSION['logged_user_emp_name'] ?? null, $processing_no);
                                 $transmit_status = "Yes";
                                 set_voucher_transmit($pdo, $processing_no, $transmit_status);
-                                echo "<script>process_functionAlert('Transmit success!', 'voucher_receiving_redirect')</script>";
+                                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Transmit success!', 'voucher_receiving_redirect')</script>";
                                 $_SESSION['token'] = generateToken();
                                 die();;
                             }
@@ -792,7 +792,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $target = array_map('trim', explode(",", $_SESSION['logged_user_designation']));
                     if (in_array("Cashiers Unit", $target, true) || in_array("Cashier", $target, true)) {
-                        echo "<script>process_functionAlert('Transmit is not available for Cashiers. Use Archive instead.', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Transmit is not available for Cashiers. Use Archive instead.', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     }
@@ -852,7 +852,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_voucher_receiving'] = $temp_dump;
-                        echo "<script>process_functionAlert('Transmit failed!', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Transmit failed!', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();;
                     } else {
@@ -866,7 +866,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             );
                             if ($forwarderName === '') {
                                 $message = "Transmit failed: no employee is assigned to " . $selectedReTransmitConfig['forwarder_role'] . ".";
-                                echo "<script>
+                                echo "<script " . vtrams_csp_nonce_attr() . ">
                                     if (typeof showNotify === 'function') {
                                         showNotify(" . json_encode($message) . ", 'error', 3200);
                                         setTimeout(function () {
@@ -957,7 +957,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             ], $_SESSION['logged_user_emp_name'] ?? null, $processing_no);
                             $transmit_status = "Done";
                             set_voucher_transmit($pdo, $processing_no, $transmit_status);
-                            echo "<script>process_functionAlert('Transmit success!', 'voucher_receiving_redirect')</script>";
+                            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Transmit success!', 'voucher_receiving_redirect')</script>";
                             $_SESSION['token'] = generateToken();
                             die();
                         }
@@ -1012,7 +1012,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_voucher_receiving'] = $temp_dump;
-                        echo "<script>process_functionAlert('Process failed!', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Process failed!', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     } else {
@@ -1053,7 +1053,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $process_status = "Processing";
                             set_voucher_process_status($pdo, $processing_no, $process_status);
                             $_SESSION['token'] = generateToken();
-                            echo "<script>process_functionAlert('Process success!', 'voucher_receiving_redirect')</script>";
+                            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Process success!', 'voucher_receiving_redirect')</script>";
                             die();
                         }
                     }
@@ -1107,7 +1107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_voucher_receiving'] = $temp_dump;
-                        echo "<script>process_functionAlert('Process failed!', 'voucher_receiving_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Process failed!', 'voucher_receiving_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     } else {
@@ -1147,13 +1147,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             ], $_SESSION['logged_user_emp_name'] ?? null, $processing_no);
                             $process_status = "Processed";
                             set_voucher_process_status($pdo, $processing_no, $process_status);
-                            echo "<script>process_functionAlert('Process success!', 'voucher_receiving_redirect')</script>";
+                            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Process success!', 'voucher_receiving_redirect')</script>";
                             $_SESSION['token'] = generateToken();
                             die();
                         }
                     }
                 } else {
-                    echo "<script>process_functionAlert('Process Error: Wrong module used!', 'voucher_receiving_redirect')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Process Error: Wrong module used!', 'voucher_receiving_redirect')</script>";
                     $_SESSION['token'] = generateToken();
                     die();
                 }
@@ -1171,7 +1171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         // Invalid token
-        echo "<script>process_functionAlert('Invalid token!', 'voucher_receiving_redirect')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid token!', 'voucher_receiving_redirect')</script>";
         $_SESSION['token'] = generateToken();
         die();
     }

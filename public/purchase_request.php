@@ -41,7 +41,7 @@ function session_contains_phrase($phrase)
                 <input type="text" id="filterInput" placeholder="search">
             </div>
             <div class="label_input__container filter-container">
-                <select name="document_type" id="filterInputType" class="filterInputType" onchange="filterNameFunctionType()" required>
+                <select name="document_type" id="filterInputType" class="filterInputType" data-change="filterNameFunctionType" required>
                     <option value="" disabled selected>Sort By:</option>
                     <option value="Memorandum">Memorandum</option>
                     <option value="Special Order">Special Order</option>
@@ -148,8 +148,7 @@ function session_contains_phrase($phrase)
                             </div>
                             <div class="label-input__container number-input">
                                 <label for="">No. of Pages</label>
-                                <input type="number" min="1" oninput="this.value =
- !!this.value && Math.abs(this.value) >= 1 ? Math.abs(this.value) : null" name="document_pages" value="1" placeholder="No. of Pages" required>
+                                <input type="number" min="1" data-abs-min="1" name="document_pages" value="1" placeholder="No. of Pages" required>
                             </div>
                             <?php if ($_SESSION['acl'] >= 4): ?>
                                 <div class='label-input__container check-container hidden_input' id="priority-container">
@@ -163,7 +162,7 @@ function session_contains_phrase($phrase)
                             <?php if ($_SESSION['acl'] >= 4): ?>
                                 <div class="custom-checkbox">
                                     <div class="checkbox-span__container">
-                                        <label for=""><input type="checkbox" id="checker_priority" onclick="setSession()"><span>High Priority</span></label>
+                                        <label for=""><input type="checkbox" id="checker_priority" data-click="setSession"><span>High Priority</span></label>
                                     </div>
                                 </div>
                             <?php endif; ?>
@@ -682,7 +681,7 @@ function session_contains_phrase($phrase)
                         }
                         ?>
                         <td data-label="">
-                            <button class="btn warning" name="btn-gen-slip" value="" type="button" onclick='passItem(<?php echo json_encode($dataList); ?>, "<?php echo $row['document_id']; ?>"); window.print();'>Print</button>
+                            <button class="btn warning" name="btn-gen-slip" value="" type="button" data-print-id="<?php echo htmlspecialchars((string) $row['document_id'], ENT_QUOTES, 'UTF-8'); ?>" data-print-payload="<?php echo htmlspecialchars(json_encode($dataList), ENT_QUOTES, 'UTF-8'); ?>">Print</button>
                         </td>
                     </form>
             </tr>
@@ -701,7 +700,7 @@ function session_contains_phrase($phrase)
         </div>
     </div>
 </div>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const options_checker = document.getElementById('options_checker');
 
     if (options_checker) {
@@ -715,7 +714,7 @@ function session_contains_phrase($phrase)
     }
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const oic_checkbox = document.getElementById('oic_checker');
 
     if (oic_checkbox) {
@@ -739,7 +738,7 @@ function session_contains_phrase($phrase)
     }
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     $(document).ready(function() {
         $(".prioritized").each(function() {
             if ($(this).text() == "Urgent") {
@@ -750,9 +749,9 @@ function session_contains_phrase($phrase)
     });
 </script>
 <!--=============== MAIN.JS ===============!-->
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Get all buttons with class 'btn-forward'
     var buttons = document.querySelectorAll('.btn');
 
@@ -843,7 +842,7 @@ function session_contains_phrase($phrase)
     });
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const checkbox2 = document.getElementById('checker_priority');
 
     if (checkbox2) {

@@ -9,7 +9,7 @@ require_once __DIR__ . '/../vouchers/checklist_config.php';
 AuditHelper::logPageView('UACS Codes');
 
 if (!AccessControl::canAccessSystemUtilities()) {
-    echo "<script>process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
     die();
 }
 
@@ -599,7 +599,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </label>
                     <button class="btn primary utl-btn-add" type="submit" title="Add tag">+</button>
                 </form>
-                <form method="post" onsubmit="return confirm('Set empty emp_tag values to the default tag for all users?');">
+                <form method="post" data-confirm="Set empty emp_tag values to the default tag for all users?">
                     <input type="hidden" name="token" value="<?php echo $_SESSION['token']; ?>">
                     <input type="hidden" name="action" value="emp_tag_fill_empty">
                     <input type="hidden" name="list_voucher_type" value="<?= htmlspecialchars($form_list_voucher_type, ENT_QUOTES, 'UTF-8') ?>">
@@ -631,7 +631,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <button class="btn success" type="submit">Save</button>
                     </form>
                     <?php if ((int) ($r['is_default'] ?? 0) !== 1): ?>
-                        <form method="post" onsubmit="return confirm('Delete this employee tag?');" class="util-row-actions">
+                        <form method="post" data-confirm="Delete this employee tag?" class="util-row-actions">
                             <input type="hidden" name="token" value="<?php echo $_SESSION['token']; ?>">
                             <input type="hidden" name="action" value="emp_tag_delete">
                             <input type="hidden" name="list_voucher_type" value="<?= htmlspecialchars($form_list_voucher_type, ENT_QUOTES, 'UTF-8') ?>">
@@ -654,7 +654,7 @@ $util_subtabs_initial_tab = $active_uacs_tab;
 $util_subtabs_valid_tabs = $uacs_tab_ids;
 require __DIR__ . '/partials/util_subtabs_script.php';
 ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
 (function () {
     var tagSelect = document.getElementById('add_tag_name');
     var titleInput = document.getElementById('add_account_title');
@@ -678,6 +678,6 @@ require __DIR__ . '/partials/util_subtabs_script.php';
     syncAddAccountTitleField();
 })();
 </script>
-<script src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
 </body>
 </html>

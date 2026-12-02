@@ -10,6 +10,6 @@ if (isset($_GET['deleteid'])){
     $statement = $pdo->prepare($query);
     $statement->bindParam(":id",$id);
     if ($statement->execute()){
-        echo "<script>alert('success'); window.location.href='../edit_form.php'</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">alert('success'); window.location.href='../edit_form.php'</script>";
     }
 }

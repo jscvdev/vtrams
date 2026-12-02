@@ -9,12 +9,12 @@ function check_register_errors() {
         foreach ($errors as $error) {
             $err .=  $error. '  ';
         }
-        echo "<script>alert('Error:   $err')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">alert('Error:   $err')</script>";
 
         unset($_SESSION['error_register']);
     } else if (isset($_SESSION['success_register']))
     {
         unset($_SESSION['success_register']);
-        echo '<script>alert("Register success!")</script>';
+        echo '<script ' . vtrams_csp_nonce_attr() . '>alert("Register success!")</script>';
     }
 }

@@ -163,7 +163,7 @@ $pageTitleHelperName = $header_text ?? 'Returned Vouchers';
     </div>
 </div>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const printBtn = document.getElementById('returnedVouchersPrintBtn');
         if (printBtn) {

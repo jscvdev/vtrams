@@ -254,7 +254,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_voucher_return'] = $temp_dump;
-                        echo "<script>process_functionAlert('Return failed!', '" . $success_redirect . "')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Return failed!', '" . $success_redirect . "')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     } else {
@@ -420,12 +420,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'document_to' => $document_to ?? null,
                             'action_by' => $action_by
                         ], $_SESSION['logged_user_emp_name'] ?? null, $processing_no);
-                        echo "<script>process_functionAlert('Return success!', '" . $success_redirect . "')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Return success!', '" . $success_redirect . "')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     }
                 } else {
-                    echo "<script>process_functionAlert('Forward Error: Wrong module used!', '" . $success_redirect . "')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Forward Error: Wrong module used!', '" . $success_redirect . "')</script>";
                     $_SESSION['token'] = generateToken();
                     die();
                 }
@@ -446,7 +446,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $invalid_redirect = isset($_POST['return_source']) && $_POST['return_source'] === 'forwarding'
             ? 'voucher_forwarding_return_redirect'
             : 'voucher_incoming_redirect';
-        echo "<script>process_functionAlert('Invalid token!', '" . $invalid_redirect . "')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid token!', '" . $invalid_redirect . "')</script>";
         $_SESSION['token'] = generateToken();
         die();
     }

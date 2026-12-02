@@ -17,16 +17,16 @@ $emp_id = trim((string) $_GET['emp_id']);
 
 try {
     if ($emp_id === '') {
-        echo "<script>process_functionAlert('Unblock Failed: invalid employee ID.', 'developer_edit_err')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Unblock Failed: invalid employee ID.', 'developer_edit_err')</script>";
         die();
     }
 
     if (!user_login_unblock($pdo, $emp_id)) {
-        echo "<script>process_functionAlert('Unblock Failed: user not found.', 'developer_edit_err')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Unblock Failed: user not found.', 'developer_edit_err')</script>";
         die();
     }
 
-    echo "<script>process_functionAlert('User unblocked successfully.', 'developer_edit_success')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('User unblocked successfully.', 'developer_edit_success')</script>";
     die();
 } catch (PDOException $e) {
     handler_handle_sql_error($e, 'developer_edit_err');

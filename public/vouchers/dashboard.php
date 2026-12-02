@@ -1198,12 +1198,12 @@ $processing_calendar_csrf = function_exists('vtrams_csrf_token') ? vtrams_csrf_t
 </div>
 
     <!--=============== JS ===============-->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="../../protected/js/amount_helper.js"></script>
-    <script src="../../protected/js/main.js"></script>
-    <script src="../../protected/js/popscript.js"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
 
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         document.addEventListener('DOMContentLoaded', () => {
             const FETCH_VOUCHER_DATA = <?= json_encode($fetch_voucher_data_url, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) ?>;
             const CALENDAR_API = <?= json_encode($processing_calendar_api_url, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) ?>;

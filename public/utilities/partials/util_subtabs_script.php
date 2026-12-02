@@ -6,7 +6,7 @@ $util_subtabs_initial_tab = (string) ($util_subtabs_initial_tab ?? 'ada');
 $util_subtabs_valid_tabs = is_array($util_subtabs_valid_tabs ?? null) ? $util_subtabs_valid_tabs : ['ada', 'dv'];
 $util_subtabs_sync_input_id = isset($util_subtabs_sync_input_id) ? (string) $util_subtabs_sync_input_id : '';
 ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function () {
         var validTabs = <?= json_encode(array_values($util_subtabs_valid_tabs), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) ?>;
         var tabButtons = document.querySelectorAll('.util-subtab-btn[data-util-tab]');

@@ -73,7 +73,7 @@ $kiosk_ordinal = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'
     </div>
 </div>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const COL_COUNT = 8;
         const QUERY_MAX_LEN = 120;
@@ -357,8 +357,8 @@ $kiosk_ordinal = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'
     })();
 </script>
 
-<script src="<?php echo htmlspecialchars(asset_url(vtrams_app_path() . '/kiosk/main.js', __DIR__ . '/main.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
-<script src="<?php echo htmlspecialchars(asset_url(vtrams_app_path() . '/kiosk/script.js', __DIR__ . '/script.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="<?php echo htmlspecialchars(asset_url(vtrams_app_path() . '/kiosk/main.js', __DIR__ . '/main.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="<?php echo htmlspecialchars(asset_url(vtrams_app_path() . '/kiosk/script.js', __DIR__ . '/script.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 </body>
 
 </html>

@@ -208,7 +208,7 @@ function session_contains_phrase($phrase)
     <div class="voucher-card voucher-card--filter">
         <div class="filter-toolbar">
             <div class="filter-left">
-                <form method="GET" action="" id="encodedFilterForm" class="filter-toolbar-form" onsubmit="return false;">
+                <form method="GET" action="" id="encodedFilterForm" class="filter-toolbar-form" data-prevent-submit>
                     <div class="filter-chips" aria-label="Voucher filter tools">
                         <a class="filter-icon-btn" href="voucher_encoded.php" aria-label="Home">
                         </a>
@@ -489,7 +489,7 @@ function session_contains_phrase($phrase)
     <button type="button" id="print_forward_slip" tabindex="-1" aria-hidden="true"></button>
 </div>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const tableBody = document.getElementById('tableBody');
         const noData = document.getElementById('voucherNoData');
@@ -781,7 +781,7 @@ function session_contains_phrase($phrase)
         loadPage(1);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var table = document.getElementById('my-Table');
         if (!table) return;
@@ -903,7 +903,7 @@ function session_contains_phrase($phrase)
         window.addEventListener('resize', syncOpenRowMenu);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var main = document.getElementById('main');
         var tableCard = document.querySelector('.voucher-card--table');
@@ -940,7 +940,7 @@ function session_contains_phrase($phrase)
     })();
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     $(document).ready(function() {
         $(".prioritized").each(function() {
             if ($(this).text() == "Urgent") {
@@ -952,22 +952,22 @@ function session_contains_phrase($phrase)
 </script>
 
 <!--=============== MAIN.JS ===============!-->
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/amount_helper.js"></script>
-<script src="../../protected/js/voucher.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         window.filterVoucherTable = function() {};
     })();
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Expose logged user name to external scripts (safe JSON encoding)
     window.__loggedUserEmpName = <?php echo json_encode($_SESSION['logged_user_emp_name'] ?? $logged_user_name ?? ''); ?>;
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Encoded page: COA checklist modal for forward slip reprint.
     (function() {
         const templates = <?php echo json_encode(checklist_get_active_templates(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
@@ -1406,7 +1406,7 @@ function session_contains_phrase($phrase)
     })();
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // DV print: signatory selection modal before window.print()
     (function() {
         const modal = document.getElementById('signatoryModal');
@@ -1611,7 +1611,7 @@ function session_contains_phrase($phrase)
 $forwardSlipJsPath = __DIR__ . '/../../protected/js/forward_slip.js';
 $forwardSlipJsVer = is_file($forwardSlipJsPath) ? (int) filemtime($forwardSlipJsPath) : time();
 ?>
-<script src="../../protected/js/forward_slip.js?v=<?= $forwardSlipJsVer ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/forward_slip.js?v=<?= $forwardSlipJsVer ?>"></script>
 </body>
 
 </html>

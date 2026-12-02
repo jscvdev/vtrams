@@ -137,7 +137,7 @@ $qsOffice = ($officeQueryContext['is_main_processing_view'] ?? false) && ($offic
 $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
 
 ?>
-<script src="../../protected/js/set_print_time.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/set_print_time.js"></script>
 <div id="searchResults"></div>
 <!--=============== MAIN ===============!-->
 <div class="main main--voucher-dashboard" id="main">
@@ -148,7 +148,7 @@ $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
     <div class="voucher-card voucher-card--filter">
         <div class="filter-toolbar">
             <div class="filter-left">
-                <form method="GET" action="" id="systemLogsFilterForm" class="filter-toolbar-form voucher-overview-filter-form" onsubmit="return false;">
+                <form method="GET" action="" id="systemLogsFilterForm" class="filter-toolbar-form voucher-overview-filter-form" data-prevent-submit>
                     <div class="filter-chips" aria-label="Filter tools">
                         <a class="filter-icon-btn" href="voucher_system_logs.php" aria-label="Home"></a>
                         <button type="button" class="filter-icon-btn" aria-label="Copy"></button>
@@ -782,7 +782,7 @@ $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
         </div>
     </div>
 </div>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var table = document.getElementById('my-Table');
         if (!table) return;
@@ -904,7 +904,7 @@ $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
         window.addEventListener('resize', syncOpenRowMenu);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var main = document.getElementById('main');
         var tableCard = document.querySelector('.voucher-card--table');
@@ -941,9 +941,9 @@ $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
         scheduleStatusLayoutSync();
     })();
 </script>
-<script src="../../protected/js/qr_scanner_search.js"></script>
-<script src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/qr_scanner_search.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var inp = document.getElementById('filterInput');
         if (!inp) return;
@@ -1000,7 +1000,7 @@ $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
     })();
 </script>
 <?php if ($invalidSearch): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('Invalid search: remove special characters or shorten your query.', 'warning', 2600);
@@ -1008,7 +1008,7 @@ $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
     });
 </script>
 <?php elseif (trim($rawSearch) !== '' && $q !== '' && $displayTotal < 1): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('No matching action logs for your search.', 'warning', 2200);
@@ -1016,10 +1016,10 @@ $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
     });
 </script>
 <?php endif; ?>
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/amount_helper.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     function isNonZeroAmount(value) {
         var normalized = typeof normalizeAmountInput === 'function'
             ? normalizeAmountInput(String(value || ''))
@@ -1152,7 +1152,7 @@ $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
         });
     });
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var viewBtn = document.getElementById('view_coa_requirements_btn');
         var modal = document.getElementById('coaOptionsModal');

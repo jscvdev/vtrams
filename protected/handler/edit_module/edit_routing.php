@@ -44,11 +44,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $statement->bindParam(":document_status", $action);
 
                 if ($statement->execute()) {
-                    echo "<script>process_functionAlert('Edit success!', 'edit_routing_redirect')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit success!', 'edit_routing_redirect')</script>";
                     die();
                 }
             } else {
-                echo "<script>process_functionAlert('Edit error: Wrong Module Used!', 'edit_routing_redirect')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit error: Wrong Module Used!', 'edit_routing_redirect')</script>";
                 die();
             }
         } catch (PDOException $e) {

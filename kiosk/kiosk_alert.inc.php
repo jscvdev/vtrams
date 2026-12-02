@@ -192,7 +192,7 @@ if (!function_exists('get_redirect_map_js_json')) {
         </div>
     </div>
 </div>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     window.redirectMap = window.redirectMap || <?php echo get_redirect_map_js_json(); ?>;
 
     function functionAlert(msg, code, myYes) {

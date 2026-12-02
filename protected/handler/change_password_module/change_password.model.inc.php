@@ -17,6 +17,6 @@ function change_user_password(object $pdo, string $confirm_password, string $emp
     if ($statement->execute()) {
         require_once __DIR__ . '/../../core/components/redirects/redirect_config.inc.php';
         $logoutUrl = redirect_base_url() . '/protected/core/components/security/logout_handler.inc.php';
-        echo "<script>alert('success'); window.location.href=" . json_encode($logoutUrl) . ";</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">alert('success'); window.location.href=" . json_encode($logoutUrl) . ";</script>";
     }
 }

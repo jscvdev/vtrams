@@ -185,9 +185,9 @@ $fetch_voucher_data_url = vtrams_app_path() . '/dashboard.php?fetch=voucher_trac
     </div>
 </div>
 
-    <script src="../../protected/js/main.js"></script>
-    <script src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         document.addEventListener('DOMContentLoaded', () => {
             const FETCH_VOUCHER_DATA = <?= json_encode($fetch_voucher_data_url, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) ?>;
             const voucherTypeFilter = document.getElementById('voucherTypeFilter');

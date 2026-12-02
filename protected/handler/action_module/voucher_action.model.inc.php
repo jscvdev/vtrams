@@ -129,20 +129,31 @@ function voucher_document_user_action(
 
         // Protect against empty lines; still useful to record that something happened
         if ($history_line !== ' |  |  | ') {
+            // Canonical row first, then queue tables. Skip tables with no matching row so
+            // InnoDB does not take next-key/gap locks on empty ranges (a common deadlock).
             $tables = [
-                'vouchers',
+                'voucher_tracking',
+                'voucher_archives',
                 'voucher_incoming',
                 'voucher_receiving',
                 'voucher_sent',
-                'voucher_archives',
                 'voucher_temp',
-                'voucher_tracking',
-                'voucher_action_logs'
+                'vouchers',
             ];
 
             foreach ($tables as $table) {
-                $sql = "
-                    UPDATE {$table}
+                try {
+                    $existsStmt = $pdo->prepare(
+                        "SELECT 1 FROM `{$table}` WHERE processing_no = :processing_no LIMIT 1"
+                    );
+                    $existsStmt->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
+                    $existsStmt->execute();
+                    if ($existsStmt->fetchColumn() === false) {
+                        continue;
+                    }
+
+                    $sql = "
+                    UPDATE `{$table}`
                     SET process_history = TRIM(BOTH '\n' FROM CONCAT(
                         COALESCE(process_history, ''),
                         CASE
@@ -154,10 +165,13 @@ function voucher_document_user_action(
                     WHERE processing_no = :processing_no
                 ";
 
-                $updateStmt = $pdo->prepare($sql);
-                $updateStmt->bindParam(':history_line', $history_line);
-                $updateStmt->bindParam(':processing_no', $processing_no);
-                $updateStmt->execute();
+                    $updateStmt = $pdo->prepare($sql);
+                    $updateStmt->bindValue(':history_line', $history_line, PDO::PARAM_STR);
+                    $updateStmt->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
+                    $updateStmt->execute();
+                } catch (PDOException) {
+                    // Table or process_history column may be absent on partial installs.
+                }
             }
         }
     }

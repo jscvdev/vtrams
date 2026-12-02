@@ -1,6 +1,7 @@
 <?php
 
 require __DIR__ . "/err_blocker.inc.php";
+require_once __DIR__ . "/security_headers.inc.php";
 
 // Use a unique session name for this app to avoid collisions with other PHP apps.
 $sessionName = 'vtrams_session';

@@ -44,6 +44,7 @@ if (!function_exists('vtrams_middleware_run')) {
             return;
         }
 
+        require_once __DIR__ . '/security_headers.inc.php';
         require_once __DIR__ . '/middleware/session_layer.inc.php';
         require_once __DIR__ . '/middleware/auth_layer.inc.php';
         require_once __DIR__ . '/middleware/session_integrity_layer.inc.php';

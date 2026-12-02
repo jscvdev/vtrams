@@ -215,7 +215,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_archiving'] = $temp_dump;
-                        echo "<script>process_functionAlert('Archive Error!', 'redirect_archiving')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Archive Error!', 'redirect_archiving')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     } else {
@@ -225,7 +225,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             }
                             if ($temp_dump) {
                                 $_SESSION['error_archiving'] = $temp_dump;
-                                echo "<script>process_functionAlert('Archive Error!', 'redirect_archiving')</script>";
+                                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Archive Error!', 'redirect_archiving')</script>";
                                 $_SESSION['token'] = generateToken();
                                 die();
                             } else {
@@ -285,7 +285,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     $remarks
                                 );
                                 remove_from_receiving($pdo, $document_id);
-                                echo "<script>process_functionAlert('Archive success!', 'redirect_archiving')</script>";
+                                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Archive success!', 'redirect_archiving')</script>";
                                 $_SESSION['token'] = generateToken();
                                 die();
                             }
@@ -344,13 +344,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $remarks
                             );
                             remove_from_receiving($pdo, $document_id);
-                            echo "<script>process_functionAlert('Archive success!', 'redirect_archiving')</script>";
+                            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Archive success!', 'redirect_archiving')</script>";
                             $_SESSION['token'] = generateToken();
                             die();
                         }
                     }
                 } else {
-                    echo "<script>process_functionAlert('Archive Error: Wrong Module Used!', 'redirect_archiving')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Archive Error: Wrong Module Used!', 'redirect_archiving')</script>";
                     $_SESSION['token'] = generateToken();
                     die();
                 }
@@ -368,7 +368,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         // Invalid token
-        echo "<script>process_functionAlert('Invalid token!', 'redirect_archiving')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid token!', 'redirect_archiving')</script>";
         $_SESSION['token'] = generateToken();
         die();
     }

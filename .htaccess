@@ -67,5 +67,11 @@ DirectoryIndex public/documents/index.php
     Deny from all
 </FilesMatch>
 
-#avoid malicious scripts
-#Header set Content-Security-Policy "default-src 'self'; script-src 'self' https://trusted.com; style-src 'self' 'unsafe-inline' https://trusted.com; img-src 'self' https://trusted.com; connect-src 'self' https://api.trusted.com"
+# HSTS (RFC 6797). Only on HTTPS so local HTTP (XAMPP) is not pinned.
+# CSP is set in PHP with a per-request nonce (see security_headers.inc.php).
+# Do not set a second Content-Security-Policy here: multiple policies are AND-ed.
+<IfModule mod_headers.c>
+    <If "%{HTTPS} == 'on'">
+        Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    </If>
+</IfModule>

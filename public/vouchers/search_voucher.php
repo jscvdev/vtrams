@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../protected/core/components/helpers/amount_helper.i
 AuditHelper::logPageView('Search Voucher');
 ?>
 <link rel="stylesheet" href="../styles/css/gen_report.css">
-<!-- <script src="../protected/js/set_print_time.js"></script> -->
+<!-- <script <?php echo vtrams_csp_nonce_attr(); ?> src="../protected/js/set_print_time.js"></script> -->
 <style>
     @media print {
         body * {

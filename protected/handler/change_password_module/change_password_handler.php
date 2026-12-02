@@ -30,14 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                 if ($temp_dump) {
                     $_SESSION['error_change_password'] = $temp_dump;
-                    echo "<script>process_functionAlert('Change Password Error!', 'change_pw_redirect')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Change Password Error!', 'change_pw_redirect')</script>";
                     die();
                 } else {
                     change_password($pdo, $confirm_password, $emp_id);
                     die();
                 }
             } else {
-                echo "<script>process_functionAlert('Change Password Error: Wrong Module Used!', 'change_pw_redirect')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Change Password Error: Wrong Module Used!', 'change_pw_redirect')</script>";
                 die();
             }
         } catch (PDOException $e) {

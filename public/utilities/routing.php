@@ -14,7 +14,7 @@ AuditHelper::logPageView('Routing');
 
 $target = explode(',', $_SESSION['logged_user_designation'] ?? '');
 if (!AccessControl::canAccessSystemUtilities()) {
-    echo "<script>process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
     die();
 }
 
@@ -912,7 +912,7 @@ function routing_render_office_tree(PDO $pdo, array $nodes, array $allOffices, i
                         </label>
                         <button class="btn success" type="submit">Save</button>
                     </form>
-                    <form method="post" onsubmit="return confirm('Delete this office from the registry?');" class="util-row-actions">
+                    <form method="post" data-confirm="Delete this office from the registry?" class="util-row-actions">
                         <input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <input type="hidden" name="action" value="office_delete">
                         <input type="hidden" name="id" value="<?= $id ?>">
@@ -1528,7 +1528,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         </label>
                                         <button class="btn success" type="submit">Save</button>
                                     </form>
-                                    <form method="post" onsubmit="return confirm('Remove this forward destination? Existing routing rules that use it will keep the stored value.');" class="util-row-actions">
+                                    <form method="post" data-confirm="Remove this forward destination? Existing routing rules that use it will keep the stored value." class="util-row-actions">
                                         <input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                         <input type="hidden" name="action" value="forward_destination_delete">
                                         <input type="hidden" name="id" value="<?= $forwardDestinationId ?>">
@@ -1619,7 +1619,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         </label>
                                         <button class="btn success" type="submit">Save</button>
                                     </form>
-                                    <form method="post" onsubmit="return confirm('Delete this routing rule?');" class="util-row-actions">
+                                    <form method="post" data-confirm="Delete this routing rule?" class="util-row-actions">
                                         <input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                         <input type="hidden" name="action" value="rule_delete">
                                         <input type="hidden" name="id" value="<?= $ruleId ?>">
@@ -1745,7 +1745,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             </label>
                                             <button class="btn success" type="submit">Save</button>
                                         </form>
-                                        <form method="post" onsubmit="return confirm('Remove this forward option?');" class="util-row-actions">
+                                        <form method="post" data-confirm="Remove this forward option?" class="util-row-actions">
                                             <input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                             <input type="hidden" name="action" value="unit_forward_option_delete">
                                             <input type="hidden" name="id" value="<?= $optionId ?>">
@@ -1844,7 +1844,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         </label>
                                         <button class="btn success" type="submit">Save</button>
                                     </form>
-                                    <form method="post" onsubmit="return confirm('Remove this processing-office flow step?');" class="util-row-actions">
+                                    <form method="post" data-confirm="Remove this processing-office flow step?" class="util-row-actions">
                                         <input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                         <input type="hidden" name="action" value="processing_office_route_delete">
                                         <input type="hidden" name="id" value="<?= $processingOfficeRouteId ?>">
@@ -1983,7 +1983,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             </label>
                                             <button class="btn success" type="submit">Save</button>
                                         </form>
-                                        <form method="post" onsubmit="return confirm('Remove this voucher-type flow step?');" class="util-row-actions">
+                                        <form method="post" data-confirm="Remove this voucher-type flow step?" class="util-row-actions">
                                             <input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                             <input type="hidden" name="action" value="voucher_type_route_delete">
                                             <input type="hidden" name="id" value="<?= $typeRouteId ?>">
@@ -2073,7 +2073,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         </label>
                                         <button class="btn success" type="submit">Save</button>
                                     </form>
-                                    <form method="post" onsubmit="return confirm('Remove this return-to-previous unit?');" class="util-row-actions">
+                                    <form method="post" data-confirm="Remove this return-to-previous unit?" class="util-row-actions">
                                         <input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                         <input type="hidden" name="action" value="return_previous_delete">
                                         <input type="hidden" name="id" value="<?= $returnPreviousId ?>">
@@ -2178,7 +2178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         &rarr; ICU at <?= htmlspecialchars($processing_office_name !== '' ? $processing_office_name : 'processing office', ENT_QUOTES, 'UTF-8') ?>
                                     </div>
                                 </div>
-                                <form method="post" onsubmit="return confirm('Disable liaison-first routing for this office?');" class="util-row-actions">
+                                <form method="post" data-confirm="Disable liaison-first routing for this office?" class="util-row-actions">
                                     <input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                     <input type="hidden" name="action" value="liaison_routing_disable">
                                     <input type="hidden" name="office_id" value="<?= (int) ($liaisonRow['id'] ?? 0) ?>">
@@ -2291,7 +2291,7 @@ $util_subtabs_initial_tab = $active_routing_tab;
 $util_subtabs_valid_tabs = $routing_tab_ids;
 require __DIR__ . '/partials/util_subtabs_script.php';
 ?>
-<script src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
 </body>
 
 </html>

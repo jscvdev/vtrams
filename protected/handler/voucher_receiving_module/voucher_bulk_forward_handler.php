@@ -51,6 +51,7 @@ $processingNos = array_values(array_unique(array_filter(array_map(
     static fn($pn): string => trim((string) $pn),
     $processingNos
 ))));
+sort($processingNos, SORT_STRING);
 
 if ($processingNos === []) {
     handler_flush_json_response(['ok' => false, 'error' => 'No vouchers selected'], 400);
@@ -122,6 +123,9 @@ $tx = db_transaction(
         &$failed,
         &$errors
     ) {
+        $forwarded = 0;
+        $failed = 0;
+        $errors = [];
         foreach ($processingNos as $processingNo) {
             $loadStmt->bindValue(':processing_no', $processingNo, PDO::PARAM_STR);
             $loadStmt->bindValue(':receiver_udc', $udcParam, PDO::PARAM_STR);

@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (!isset($_REQUEST['retract_voucher'])) {
-            echo "<script>process_functionAlert('Retract Error: Wrong module used!', '" . $success_redirect . "')</script>";
+            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Retract Error: Wrong module used!', '" . $success_redirect . "')</script>";
             $_SESSION['token'] = generateToken();
             die();
         }
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($temp_dump) {
                 $_SESSION['error_voucher_return'] = $temp_dump;
-                echo "<script>process_functionAlert('Retract failed!', '" . $success_redirect . "')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Retract failed!', '" . $success_redirect . "')</script>";
                 $_SESSION['token'] = generateToken();
                 die();
             }
@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($needsApproval) {
                 $existing = voucher_retract_find_pending_request($pdo, $processing_no);
                 if ($existing !== null) {
-                    echo "<script>process_functionAlert('Retract not available: a request is already pending System Admin approval.', '" . $success_redirect . "')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Retract not available: a request is already pending System Admin approval.', '" . $success_redirect . "')</script>";
                     $_SESSION['token'] = generateToken();
                     die();
                 }
@@ -182,7 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 handler_handle_sql_error($e, $success_redirect);
             }
             $_SESSION['error_voucher_return'] = ['database' => handler_user_sql_error_message()];
-            echo "<script>process_functionAlert('Retract failed!', '" . $success_redirect . "')</script>";
+            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Retract failed!', '" . $success_redirect . "')</script>";
             $_SESSION['token'] = generateToken();
             die();
         }
@@ -196,7 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $invalid_redirect = 'voucher_incoming_redirect';
     }
-    echo "<script>process_functionAlert('Invalid token!', '" . $invalid_redirect . "')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid token!', '" . $invalid_redirect . "')</script>";
     $_SESSION['token'] = generateToken();
     die();
 }

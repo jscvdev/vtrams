@@ -674,11 +674,11 @@ $tableFilter = voucher_table_filter_parse();
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const base = (typeof window.vtramsUrl === 'function' ? window.vtramsUrl('protected/handler/fetch_handlers/fetch_performance_data.php') : '../../protected/handler/fetch_handlers/fetch_performance_data.php');
         let actionChart, dailyChart;

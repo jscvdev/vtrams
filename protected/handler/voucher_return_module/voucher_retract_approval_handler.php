@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $success_redirect = 'voucher_retract_approvals_redirect';
 
     if (!AccessControl::hasRole('System Admin')) {
-        echo "<script>process_functionAlert('Access denied. System Admin only.', 'voucher_redirect')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Access denied. System Admin only.', 'voucher_redirect')</script>";
         $_SESSION['token'] = generateToken();
         die();
     }
@@ -24,14 +24,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             voucher_retract_ensure_requests_schema($pdo);
 
             if ($requestId < 1 || !in_array($decision, ['approve', 'reject'], true)) {
-                echo "<script>process_functionAlert('Invalid retract approval request.', '" . $success_redirect . "')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid retract approval request.', '" . $success_redirect . "')</script>";
                 $_SESSION['token'] = generateToken();
                 die();
             }
 
             $request = voucher_retract_get_request($pdo, $requestId);
             if ($request === null || (string) ($request['status'] ?? '') !== 'pending') {
-                echo "<script>process_functionAlert('Retract request is no longer pending.', '" . $success_redirect . "')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Retract request is no longer pending.', '" . $success_redirect . "')</script>";
                 $_SESSION['token'] = generateToken();
                 die();
             }
@@ -128,13 +128,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (handler_is_sql_error($e)) {
                 handler_handle_sql_error($e, $success_redirect);
             }
-            echo "<script>process_functionAlert('Retract approval failed!', '" . $success_redirect . "')</script>";
+            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Retract approval failed!', '" . $success_redirect . "')</script>";
             $_SESSION['token'] = generateToken();
             die();
         }
     }
 
-    echo "<script>process_functionAlert('Invalid token!', '" . $success_redirect . "')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid token!', '" . $success_redirect . "')</script>";
     $_SESSION['token'] = generateToken();
     die();
 }

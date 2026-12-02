@@ -9,7 +9,7 @@ define('DVSYS_ERR_HANDLER_ALERT_LOADED', true);
 
 require_once __DIR__ . '/../redirects/redirect_config.inc.php';
 ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     window.err_handler_redirectMap = window.err_handler_redirectMap || <?php echo get_redirect_map_js_json(); ?>;
 
     function err_handler_functionAlert(msg, code, myYes) {

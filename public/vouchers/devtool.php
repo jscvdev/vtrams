@@ -343,7 +343,7 @@ if (!$emp_tag_options) {
                             <div class="label-input__container">
                                 <label for="">Designation</label>
                                 <!--                   <input multiple type="text" class="position" name="position" placeholder="section">-->
-                                <select multiple class="designation form-custom-multi-input" name="designation[]" id="designation" onchange="check_selected(this)">
+                                <select multiple class="designation form-custom-multi-input" name="designation[]" id="designation" data-change="check_selected">
                                     <?php foreach ($designation_options as $designationOption): ?>
                                         <option value="<?php echo htmlspecialchars($designationOption, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($designationOption, ENT_QUOTES, 'UTF-8'); ?></option>
                                     <?php endforeach; ?>
@@ -438,7 +438,7 @@ if (!$emp_tag_options) {
                                 <span class="text-muted">—</span>
                             <?php endif; ?>
                         </td>
-                        <td data-label="Delete"><a onclick="if(!confirm('Are you sure to delete this user?')) return false;"
+                        <td data-label="Delete"><a data-confirm-nav="Are you sure to delete this user?"
                                 href='<?php echo '../../protected/handler/devtool_module/delete_user_module/delete_user_handler.inc.php?deleteid=' . htmlspecialchars($row['emp_id']) . ''; ?>'
                                 class="btn danger">Delete</a></td>
                 </tr>
@@ -498,9 +498,9 @@ if (!$emp_tag_options) {
     </div>
 </div>
 <!--=============== MAIN.JS ===============!-->
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var form = document.getElementById('devtoolFilterForm');
         var inp = document.getElementById('filterInput');
@@ -560,7 +560,7 @@ if (!$emp_tag_options) {
     })();
 </script>
 <?php if ($invalidSearch): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('Invalid search: remove special characters or shorten your query.', 'warning', 2600);
@@ -568,7 +568,7 @@ if (!$emp_tag_options) {
     });
 </script>
 <?php elseif ($isFiltered && !$invalidSearch && $displayTotal < 1): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('No matching users for your search or filters.', 'warning', 2200);
@@ -576,9 +576,9 @@ if (!$emp_tag_options) {
     });
 </script>
 <?php endif; ?>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     var nextEmpId = <?php echo json_encode($nextEmpId); ?>;
     var nextUdc = <?php echo json_encode($nextUdc); ?>;
     var defaultEmpTag = <?php echo json_encode($default_emp_tag); ?>;
@@ -724,7 +724,7 @@ if (!$emp_tag_options) {
     });
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.devtool-block-btn').forEach(function(btn) {
             btn.addEventListener('click', function(e) {
@@ -758,7 +758,7 @@ if (!$emp_tag_options) {
     });
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     function check_selected(selectObject) {
         let selectedOptions = selectObject.selectedOptions;
 

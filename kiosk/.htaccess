@@ -16,6 +16,10 @@ DirectoryIndex index.php
     Deny from all
 </FilesMatch>
 
-#avoid malicious scripts
-#Header set Content-Security-Policy "default-src 'self'; script-src 'self' https://trusted.com; style-src 'self' https://trusted.com; img-src 'self' https://trusted.com; connect-src 'self' https://api.trusted.com"
+# HSTS on HTTPS only. CSP is emitted by PHP (security_headers.inc.php).
+<IfModule mod_headers.c>
+    <If "%{HTTPS} == 'on'">
+        Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    </If>
+</IfModule>
 

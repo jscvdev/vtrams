@@ -9,7 +9,7 @@ define('DVSYS_PROCESS_ALERT_LOADED', true);
 
 require_once __DIR__ . '/../redirects/redirect_config.inc.php';
 ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     window.redirectMap = window.redirectMap || <?php echo get_redirect_map_js_json(); ?>;
 
     function process_functionAlert(msg, code, myYes) {

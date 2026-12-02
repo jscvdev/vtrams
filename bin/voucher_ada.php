@@ -147,7 +147,7 @@ $target = explode(",", $_SESSION['logged_user_designation']);
                                 <input type="number"
                                     min="0.01"
                                     step="0.01"
-                                    oninput="this.value = !!this.value && Math.abs(this.value) >= 0.01 ? Math.abs(this.value) : null"
+                                    data-abs-min="0.01"
                                     name="amount" class="amount form-custom-input" placeholder="Amount" required readonly>
                             </div>
                             <div class="label-input__container">
@@ -310,7 +310,7 @@ $target = explode(",", $_SESSION['logged_user_designation']);
                 <div class="popupForm-footer__container">
                     <div class="footer-button__container">
                         <button class="btn transparent primary" id="saveData" name="" type="button">SAVE</button>
-                        <button class="btn transparent warning" id="passData" type="submit" onclick="checkInputs(event)">PRINT</button>
+                        <button class="btn transparent warning" id="passData" type="submit" data-click="checkInputs">PRINT</button>
                         <button class="btn secondary transparent" id="close_popup_ada" type="button">CANCEL</button>
                     </div>
                 </div>
@@ -436,13 +436,13 @@ $target = explode(",", $_SESSION['logged_user_designation']);
     </div>
 </div>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const today = new Date().toISOString().split('T')[0]
     document.getElementById('ada_date').value = today;
 </script>
 
 <?php if ($fetch_voucher_temp->rowCount() > 0) : ?>
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         document.addEventListener('DOMContentLoaded', function() {
             // Function to collect table data
             function collectTableData() {
@@ -534,7 +534,7 @@ $target = explode(",", $_SESSION['logged_user_designation']);
 
 
 <?php if ($fetch_voucher_temp->rowCount() > 0) : ?>
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         function checkInputs(event) {
             const inputs = document.querySelectorAll('#myForm_Processing input, #myForm_Processing select');
             const allFilled = Array.from(inputs).every(input => input.value.trim() !== '');
@@ -645,7 +645,7 @@ $target = explode(",", $_SESSION['logged_user_designation']);
 
 
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const selectElements2 = document.querySelectorAll(".form-custom__input"); // Get all select elements
     const target2 = "<?php echo $_SESSION['logged_user_designation']; ?>";
 
@@ -661,11 +661,11 @@ $target = explode(",", $_SESSION['logged_user_designation']);
 </script>
 
 <!--=============== MAIN.JS ===============!-->
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/amount_helper.js"></script>
-<script src="../../protected/js/voucher.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Get all buttons with class 'btn-forward'
     var buttons = document.querySelectorAll('#my-Table .btn');
 

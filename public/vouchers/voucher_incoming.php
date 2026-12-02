@@ -1149,9 +1149,9 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
     </div>
 </div>
 
-<script src="../../protected/js/qr_scanner_search.js"></script>
-<script src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/qr_scanner_search.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var inp = document.getElementById('filterInput');
         if (!inp) return;
@@ -1187,7 +1187,7 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
         }
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var typeFilter = document.getElementById('filterInputType');
         var form = document.getElementById('incomingFilterForm');
@@ -1254,7 +1254,7 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
         });
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var table = document.getElementById('my-Table');
         if (!table) return;
@@ -1376,7 +1376,7 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
         window.addEventListener('resize', syncOpenRowMenu);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var main = document.getElementById('main');
         var tableCard = document.querySelector('.voucher-card--table');
@@ -1414,7 +1414,7 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
     })();
 </script>
 <?php if ($invalidSearch): ?>
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         document.addEventListener('DOMContentLoaded', function() {
             if (typeof showNotify === 'function') {
                 showNotify('Invalid search: remove special characters or shorten your query.', 'warning', 2600);
@@ -1422,7 +1422,7 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
         });
     </script>
 <?php elseif (trim($rawQ) !== '' && $q !== '' && $displayTotal < 1): ?>
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         document.addEventListener('DOMContentLoaded', function() {
             if (typeof showNotify === 'function') {
                 showNotify('No matching incoming vouchers for your search.', 'warning', 2200);
@@ -1553,7 +1553,7 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
     </div>
 </div>
 <div class="overlay voucher-premium-overlay" id="coa_modal_overlay" style="display: none;"></div>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const selectElements2 = document.querySelectorAll(".form-custom-input"); // Get all select elements
     const target2 = "<?php echo $_SESSION['logged_user_designation']; ?>";
 
@@ -1665,7 +1665,7 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
         }
     }
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     $(document).ready(function() {
         $(".prioritized").each(function() {
             if ($(this).text() == "Urgent") {
@@ -1675,14 +1675,14 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
         })
     });
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     function confirmReceive() {
         functionAlert('Are you sure to Receive?', 'receive-confirm', function() {
             window.location.href = "forwarding.php";
         });
     }
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const isLiaisonOfficer = <?php echo $isLiaisonOfficer ? 'true' : 'false'; ?>;
         const bulkReceiveToken = <?php echo json_encode($bulkReceiveToken, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;
@@ -1799,17 +1799,17 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
     })();
 </script>
 <!--=============== MAIN.JS ===============!-->
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/amount_helper.js"></script>
-<script src="../../protected/js/voucher.js"></script>
-<script src="../../protected/js/voucher_process_history_display.js"></script>
-<script src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher_process_history_display.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
 <?php
 $voucherActionConfirmJsPath = __DIR__ . '/../../protected/js/voucher_action_confirm.js';
 $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemtime($voucherActionConfirmJsPath) : time();
 ?>
-<script src="../../protected/js/voucher_action_confirm.js?v=<?= $voucherActionConfirmJsVer ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher_action_confirm.js?v=<?= $voucherActionConfirmJsVer ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     function escapeHtml(s) {
         if (s == null) return '';
         var div = document.createElement('div');
@@ -2095,7 +2095,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
         });
     });
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const form = document.getElementById('myIncomingForm');
         if (!form) return;
@@ -2122,7 +2122,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
         });
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const modal = document.getElementById('historyModal');
         const overlay = document.getElementById('historyOverlay');
@@ -2139,7 +2139,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
         if (overlay) overlay.addEventListener('click', close);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Incoming: COA/checklist selections are NOT edited here (only displayed).
     (function() {
         const viewBtn = document.getElementById('view_coa_requirements_btn');
@@ -2254,7 +2254,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
         }
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Return options popup (triggered by Return button in Incoming table)
     (function() {
         const popup = document.getElementById('returnOptionsPopup');

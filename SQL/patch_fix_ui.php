@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../protected/core/components/security/security_headers.inc.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -226,7 +227,7 @@ declare(strict_types=1);
     </div>
     <p class="hint">Engine file remains <code>SQL/patch_fix.php</code>. This page only starts a preview or apply run.</p>
 </div>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const frame = document.getElementById('runFrame');
     const pill = document.getElementById('modePill');
     const buttons = Array.from(document.querySelectorAll('button[data-only]'));

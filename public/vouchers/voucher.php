@@ -198,7 +198,7 @@ function session_contains_phrase($phrase)
     <div class="voucher-card voucher-card--filter">
         <div class="filter-toolbar">
             <div class="filter-left">
-                <form method="GET" action="" id="voucherFilterForm" class="filter-toolbar-form" onsubmit="return false;">
+                <form method="GET" action="" id="voucherFilterForm" class="filter-toolbar-form" data-prevent-submit>
                     <div class="filter-chips" aria-label="Voucher filter tools">
                         <a class="filter-icon-btn" href="voucher.php" aria-label="Home">
                         </a>
@@ -236,7 +236,7 @@ function session_contains_phrase($phrase)
                                 <span id="address-error" style="color: red; display: none;">Please enter a valid address.</span>
                             </div>
 
-                            <script>
+                            <script <?php echo vtrams_csp_nonce_attr(); ?>>
                                 document.getElementById('address').addEventListener('input', function() {
                                     const addressInput = document.getElementById('address');
                                     const addressError = document.getElementById('address-error');
@@ -256,7 +256,7 @@ function session_contains_phrase($phrase)
                             <div class="label-input__container">
                                 <label for="">Voucher Date</label>
                                 <input class="form-custom-input" type="date" name="voucher_date" id="voucher_date" value="" required>
-                                <script>
+                                <script <?php echo vtrams_csp_nonce_attr(); ?>>
                                     const today = new Date().toISOString().split('T')[0]
                                     document.getElementById('voucher_date').value = today;
                                 </script>
@@ -311,7 +311,7 @@ function session_contains_phrase($phrase)
                                 <textarea name="particulars" id="particulars" cols="30" rows="10" class="multi-line-input form-custom-multi-input" placeholder="Particulars ...." required></textarea>
                                 <span id="particulars-error" style="color: red; display: none;">Please edit the particulars before submitting.</span>
                             </div>
-                            <script>
+                            <script <?php echo vtrams_csp_nonce_attr(); ?>>
                                 const voucherTypeClient = <?= json_encode($voucher_type_client, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) ?>;
                                 window.voucherTypeClient = voucherTypeClient;
                                 const particularsMap = voucherTypeClient.particularsMap || {};
@@ -533,7 +533,7 @@ function session_contains_phrase($phrase)
                                 <input class="form-custom-input"
                                     type="text"
                                     min="1.00"
-                                    oninput="sanitizeAmountInputField(this)"
+                                    data-input="sanitizeAmountInputField"
                                     name="amount"
                                     value="1.00"
                                     placeholder="Amount"
@@ -547,7 +547,7 @@ function session_contains_phrase($phrase)
                 <div class="popupForm-footer__container">
                     <div class="footer-button__container">
                         <button class="btn primary" name="save_document" type="submit">Save voucher</button>
-                        <button class="btn warning transparent" id="voucher-btn-clear" name="" onclick="functionAlert('Are you sure to clear?', 'voucher-clear', clearNewVoucherForm)" type="button">CLEAR</button>
+                        <button class="btn warning transparent" id="voucher-btn-clear" name="" type="button" data-alert-message="Are you sure to clear?" data-alert-code="voucher-clear" data-alert-cb="clearNewVoucherForm">CLEAR</button>
                         <button class="btn secondary transparent" id="close_popup2" type="button">CANCEL</button>
                     </div>
                 </div>
@@ -561,7 +561,7 @@ function session_contains_phrase($phrase)
                 <p id="form_title">Forward Document</p>
                 <i class="ri-close-fill close-icon" id="close_popup3"></i>
             </div>
-            <form action="#" class="f-container" method="post" id="encoded_voucher_form" onsubmit="syncVoucherType()">
+            <form action="#" class="f-container" method="post" id="encoded_voucher_form" data-submit-fn="syncVoucherType">
                 <div class="box-body__container flex-row">
                     <div class="popupForm-body__container">
                         <div class="form-container">
@@ -602,7 +602,7 @@ function session_contains_phrase($phrase)
                                 <input class="form-custom-input encoded_amount" id="encoded_amount"
                                     type="text"
                                     min="1"
-                                    oninput="sanitizeAmountInputField(this)"
+                                    data-input="sanitizeAmountInputField"
                                     name="encoded_amount"
                                     placeholder="Amount"
                                     required>
@@ -1046,7 +1046,7 @@ function session_contains_phrase($phrase)
 </div>
 <div class="overlay voucher-premium-overlay" id="nature_of_claim_modal_overlay" style="display: none;" aria-hidden="true"></div>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Load table rows async so the page shell renders fast (1000+ rows won't block initial render).
     (function() {
         const tableBody = document.getElementById('tableBody');
@@ -1605,7 +1605,7 @@ function session_contains_phrase($phrase)
         loadPage(1);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var table = document.getElementById('my-Table');
         if (!table) return;
@@ -1727,7 +1727,7 @@ function session_contains_phrase($phrase)
         window.addEventListener('resize', syncOpenRowMenu);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var main = document.getElementById('main');
         var tableCard = document.querySelector('.voucher-card--table');
@@ -1764,7 +1764,7 @@ function session_contains_phrase($phrase)
     })();
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var inputElement = document.getElementById('string_amount');
         var outputElement = document.getElementById('encoded_amount');
@@ -1784,7 +1784,7 @@ function session_contains_phrase($phrase)
 </script>
 
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     $(document).ready(function() {
         $(".prioritized").each(function() {
             if ($(this).text() == "Urgent") {
@@ -1796,11 +1796,11 @@ function session_contains_phrase($phrase)
 </script>
 
 <!--=============== MAIN.JS ===============!-->
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/amount_helper.js"></script>
-<script src="../../protected/js/voucher.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const loggedUserName = <?php echo json_encode($logged_user_name); ?>;
         const loggedUserCanUnlockPayee = <?php echo $logged_user_can_unlock_payee ? 'true' : 'false'; ?>;
@@ -1952,12 +1952,12 @@ function session_contains_phrase($phrase)
         }
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         window.filterVoucherTable = function() {};
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Function to sync voucher_type value before form submission
     function syncVoucherType() {
         var encodedTypeSelect = document.getElementById('encoded_type');
@@ -1994,7 +1994,7 @@ function session_contains_phrase($phrase)
         return true; // Allow form submission
     }
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Forward Voucher: "Confirm" opens the requirements checklist modal (by voucher type).
     (function() {
         const templates = <?php echo json_encode(checklist_get_active_templates(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
@@ -2483,7 +2483,7 @@ function session_contains_phrase($phrase)
     })();
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // DV print: signatory selection modal before window.print()
     (function() {
         const modal = document.getElementById('signatoryModal');
@@ -2726,7 +2726,7 @@ function session_contains_phrase($phrase)
         }
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Expose logged user name to external scripts (safe JSON encoding)
     window.__loggedUserEmpName = <?php echo json_encode($_SESSION['logged_user_emp_name'] ?? $logged_user_name ?? ''); ?>;
     window.__encoderForwardsToIcu = <?php echo json_encode($encoder_forwards_to_icu); ?>;
@@ -2735,14 +2735,14 @@ function session_contains_phrase($phrase)
 $forwardSlipJsPath = __DIR__ . '/../../protected/js/forward_slip.js';
 $forwardSlipJsVer = is_file($forwardSlipJsPath) ? (int) filemtime($forwardSlipJsPath) : time();
 ?>
-<script src="../../protected/js/amount_helper.js"></script>
-<script src="../../protected/js/forward_slip.js?v=<?= $forwardSlipJsVer ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/forward_slip.js?v=<?= $forwardSlipJsVer ?>"></script>
 <?php
 $voucherActionConfirmJsPath = __DIR__ . '/../../protected/js/voucher_action_confirm.js';
 $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemtime($voucherActionConfirmJsPath) : time();
 ?>
-<script src="../../protected/js/voucher_action_confirm.js?v=<?= $voucherActionConfirmJsVer ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher_action_confirm.js?v=<?= $voucherActionConfirmJsVer ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var popup = document.getElementById('returnOptionsPopup');
         var overlay = document.getElementById('returnOptionsOverlay');

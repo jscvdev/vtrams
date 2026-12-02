@@ -46,10 +46,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $statement->bindParam(":remarks", $remarks);
 
                 if ($statement->execute()) {
-                    echo "<script>process_functionAlert('Edit success!', 'edit_pending_document')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit success!', 'edit_pending_document')</script>";
                 }
             } else {
-                echo "<script>process_functionAlert('Edit error: Wrong Module Used!', 'edit_pending_document_err')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit error: Wrong Module Used!', 'edit_pending_document_err')</script>";
             }
         } catch (PDOException $e) {
             handler_handle_sql_error($e, 'edit_pending_document_err');

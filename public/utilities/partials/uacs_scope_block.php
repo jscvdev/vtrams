@@ -66,7 +66,7 @@ if ($primaryAccountTitle === '' && $tagName !== '') {
                         <button class="btn success btn-flex btn-nowrap" type="submit">Save</button>
                     </div>
                 </form>
-                <form method="post" onsubmit="return confirm('Delete this UACS scope and all sub rows?');" class="uacs-primary-row__delete">
+                <form method="post" data-confirm="Delete this UACS scope and all sub rows?" class="uacs-primary-row__delete">
                     <input type="hidden" name="token" value="<?php echo $_SESSION['token']; ?>">
                     <input type="hidden" name="action" value="uacs_delete_scope">
                     <input type="hidden" name="list_voucher_type" value="<?= htmlspecialchars($form_list_voucher_type, ENT_QUOTES, 'UTF-8') ?>">
@@ -149,7 +149,7 @@ if ($primaryAccountTitle === '' && $tagName !== '') {
                             <button class="btn success btn-flex btn-nowrap" type="submit">Save</button>
                         </div>
                     </form>
-                    <form method="post" onsubmit="return confirm('Delete this sub UACS row?');">
+                    <form method="post" data-confirm="Delete this sub UACS row?">
                         <input type="hidden" name="token" value="<?php echo $_SESSION['token']; ?>">
                         <input type="hidden" name="action" value="uacs_delete">
                         <input type="hidden" name="list_voucher_type" value="<?= htmlspecialchars($form_list_voucher_type, ENT_QUOTES, 'UTF-8') ?>">

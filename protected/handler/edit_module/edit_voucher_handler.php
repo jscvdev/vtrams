@@ -240,12 +240,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'amount' => $amount,
                             'voucher_type' => $voucher_type
                         ], $_SESSION['logged_user_emp_name'] ?? null, $processing_no);
-                        echo "<script>process_functionAlert('Edit success!', 'edit_pending_voucher_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit success!', 'edit_pending_voucher_redirect')</script>";
                         die();
                     }
                 }
             } else {
-                echo "<script>process_functionAlert('Edit error: Wrong Module Used!', 'edit_pending_voucher_redirect')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit error: Wrong Module Used!', 'edit_pending_voucher_redirect')</script>";
                 die();
             }
         } catch (PDOException $e) {

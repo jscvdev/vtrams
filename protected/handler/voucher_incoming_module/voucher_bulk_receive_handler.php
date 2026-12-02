@@ -105,6 +105,7 @@ $processingNos = array_values(array_unique(array_filter(array_map(
     $processingNos
 
 ))));
+sort($processingNos, SORT_STRING);
 
 
 
@@ -213,6 +214,9 @@ $tx = db_transaction(
         &$errors
 
     ) {
+        $received = 0;
+        $failed = 0;
+        $errors = [];
 
         foreach ($processingNos as $processingNo) {
 

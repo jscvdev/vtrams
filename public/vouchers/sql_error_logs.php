@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../protected/core/components/helpers/sql_error_log_h
 require_once __DIR__ . '/../../protected/core/components/redirects/redirect_config.inc.php';
 
 if (!AccessControl::canAccessSqlErrorLogs()) {
-    echo '<script>window.location.href="' . htmlspecialchars(get_redirect_url('voucher'), ENT_QUOTES, 'UTF-8') . '";</script>';
+    echo '<script ' . vtrams_csp_nonce_attr() . '>window.location.href="' . htmlspecialchars(get_redirect_url('voucher'), ENT_QUOTES, 'UTF-8') . '";</script>';
     echo '<p>Redirecting...</p>';
     exit;
 }
@@ -85,7 +85,7 @@ unset($row);
         <form method="GET" action="" class="status-report-filter-bar__form">
             <div class="status-report-filter-bar__field">
                 <label for="sqlErrorStatus">Show</label>
-                <select id="sqlErrorStatus" name="status" onchange="this.form.submit()">
+                <select id="sqlErrorStatus" name="status" data-submit-on-change>
                     <option value="all"<?= $filter === 'all' ? ' selected' : '' ?>>All logged errors</option>
                     <option value="unviewed"<?= $filter === 'unviewed' ? ' selected' : '' ?>>Unviewed only</option>
                 </select>

@@ -7,7 +7,7 @@ AuditHelper::logPageView('Set emp_tag - Other Professional Services');
 $target = explode(",", $_SESSION['logged_user_designation'] ?? '');
 $can_view_utilities = in_array("System Admin", $target, true);
 if (!$can_view_utilities) {
-    echo "<script>process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
     die();
 }
 
@@ -51,10 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Set missing <code>emp_tag</code> to <strong>Other Professional Services</strong>
             </p>
 
-            <form method="post" style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+            <form method="post" style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;" data-confirm="Set emp_tag to Other Professional Services for users with empty emp_tag?">
                 <input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-                <button class="btn primary" type="submit" name="run" value="1"
-                        onclick="return confirm('Set emp_tag to Other Professional Services for users with empty emp_tag?');">
+                <button class="btn primary" type="submit" name="run" value="1">
                     Run Update
                 </button>
             </form>
@@ -62,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
-<script src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
 </body>
 
 </html>

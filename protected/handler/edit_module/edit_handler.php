@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($temp_dump) {
                     $_SESSION['error_encode'] = $temp_dump;
                     $_SESSION['purpose_encode'] = "Encode";
-                    echo "<script>process_functionAlert('Edit Failed!', 'encode_document_process_redirect')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit Failed!', 'encode_document_process_redirect')</script>";
                     $_SESSION['token'] = generateToken(); // Regenerate token for security
                     die();
                 } else {
@@ -179,12 +179,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $office_from,
                             $remarks
                         );
-                        echo "<script>process_functionAlert('Edit success!', 'edit_pending_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit success!', 'edit_pending_redirect')</script>";
                         die();
                     }
                 }
             } else {
-                echo "<script>process_functionAlert('Edit error: Wrong Module Used!', 'edit_pending_redirect')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Edit error: Wrong Module Used!', 'edit_pending_redirect')</script>";
                 die();
             }
         } catch (PDOException $e) {

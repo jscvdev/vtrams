@@ -4,7 +4,7 @@ include('../includes/header.php');
 require_once __DIR__ . '/../../protected/core/components/redirects/redirect_config.inc.php';
 require_once __DIR__ . '/../../protected/core/components/security/access_control.inc.php';
 if (!AccessControl::hasRole('System Admin')) {
-    echo '<script>window.location.href="' . htmlspecialchars(get_redirect_url('voucher'), ENT_QUOTES, 'UTF-8') . '";</script>';
+    echo '<script ' . vtrams_csp_nonce_attr() . '>window.location.href="' . htmlspecialchars(get_redirect_url('voucher'), ENT_QUOTES, 'UTF-8') . '";</script>';
     echo '<p>Redirecting...</p>';
     exit;
 }
@@ -549,7 +549,7 @@ $auditActionPillClass = static function (string $action): string {
     </div>
 </div>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     var auditCtrlUrl = <?php echo json_encode($auditCtrlUrl); ?>;
 
     (function() {
@@ -607,7 +607,7 @@ $auditActionPillClass = static function (string $action): string {
     });
 </script>
 <?php if ($invalidSearch): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('Invalid search: remove special characters or shorten your query.', 'warning', 2600);
@@ -615,7 +615,7 @@ $auditActionPillClass = static function (string $action): string {
     });
 </script>
 <?php elseif (trim($rawQ) !== '' && $q !== '' && ($displayTotal ?? 0) < 1): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('No matching audit log entries for your search.', 'warning', 2200);

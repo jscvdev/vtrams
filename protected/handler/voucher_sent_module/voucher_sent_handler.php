@@ -158,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_voucher_sent'] = $temp_dump;
-                        echo "<script>process_functionAlert('Return failed!', 'voucher_sent_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Return failed!', 'voucher_sent_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     } else {
@@ -223,7 +223,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 'document_to' => $document_to ?? null,
                                 'action_by' => $action_by
                             ], $_SESSION['logged_user_emp_name'] ?? null, $processing_no);
-                            echo "<script>process_functionAlert('Return success!', 'voucher_sent_redirect')</script>";
+                            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Return success!', 'voucher_sent_redirect')</script>";
                             $_SESSION['token'] = generateToken();
                             die();
                         } else {
@@ -307,13 +307,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 'document_to' => $document_to ?? null,
                                 'action_by' => $action_by
                             ], $_SESSION['logged_user_emp_name'] ?? null, $processing_no);
-                            echo "<script>process_functionAlert('Return success!', 'voucher_sent_redirect')</script>";
+                            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Return success!', 'voucher_sent_redirect')</script>";
                             $_SESSION['token'] = generateToken();
                             die();
                         }
                     }
                 } else {
-                    echo "<script>process_functionAlert('Return: Wrong module used!', 'voucher_sent_redirect')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Return: Wrong module used!', 'voucher_sent_redirect')</script>";
                     $_SESSION['token'] = generateToken();
                     die();
                 }
@@ -331,7 +331,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         // Invalid token
-        echo "<script>process_functionAlert('Invalid token!', 'voucher_sent_redirect')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid token!', 'voucher_sent_redirect')</script>";
         $_SESSION['token'] = generateToken();
         die();
     }

@@ -14,7 +14,7 @@ if (!empty($_SESSION['flash_notify']) && is_array($_SESSION['flash_notify'])) {
     unset($_SESSION['flash_notify']);
 }
 ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         function displayFlashPayload(flash) {
             if (!flash || !flash.message || typeof showNotify !== 'function') {

@@ -915,7 +915,7 @@ $c2 = 0;
         </div>
     </div>
 </div>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var table = document.getElementById('my-Table');
         if (!table) return;
@@ -1037,7 +1037,7 @@ $c2 = 0;
         window.addEventListener('resize', syncOpenRowMenu);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var main = document.getElementById('main');
         var tableCard = document.querySelector('.voucher-card--table');
@@ -1075,8 +1075,8 @@ $c2 = 0;
     })();
 </script>
 
-<script src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var typeFilter = document.getElementById('filterInputType');
         var form = document.getElementById('archivesFilterForm');
@@ -1164,7 +1164,7 @@ $c2 = 0;
     })();
 </script>
 <?php if ($invalidSearch): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('Invalid search: remove special characters or shorten your query.', 'warning', 2600);
@@ -1172,7 +1172,7 @@ $c2 = 0;
     });
 </script>
 <?php elseif (trim($rawQ) !== '' && $q !== '' && $displayTotal < 1): ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof showNotify === 'function') {
             showNotify('No matching archived vouchers for your search.', 'warning', 2200);
@@ -1180,7 +1180,7 @@ $c2 = 0;
     });
 </script>
 <?php endif; ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     $(document).ready(function() {
         $(".purpose").each(function() {
             if ($(this).text() == "Encode") {
@@ -1197,11 +1197,11 @@ $c2 = 0;
     });
 </script>
 <!--=============== MAIN.JS ===============!-->
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/amount_helper.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     function escapeHtml(s) {
         if (s == null) return '';
         var div = document.createElement('div');
@@ -1451,7 +1451,7 @@ $c2 = 0;
 </div>
 <div class="overlay voucher-premium-overlay" id="historyOverlay" style="display:none;"></div>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const modal = document.getElementById('historyModal');
         const overlay = document.getElementById('historyOverlay');
@@ -1468,7 +1468,7 @@ $c2 = 0;
         if (overlay) overlay.addEventListener('click', close);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var viewBtn = document.getElementById('view_coa_requirements_btn');
         var modal = document.getElementById('coaOptionsModal');

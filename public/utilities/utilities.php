@@ -8,7 +8,7 @@ AuditHelper::logPageView('Signatories');
 // Utilities: System Admin with ACL >= 999
 $target = explode(",", $_SESSION['logged_user_designation'] ?? '');
 if (!AccessControl::canAccessSystemUtilities()) {
-    echo "<script>process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
+    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Access denied!', 'dashboard_redirect')</script>";
     die();
 }
 
@@ -1104,7 +1104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="hidden" name="tab" id="utilitiesOfficeTab" value="<?= htmlspecialchars($active_util_tab, ENT_QUOTES, 'UTF-8') ?>" data-util-tab-sync>
                 <label for="utilities_office_select">Office</label>
                 <div class="field">
-                    <select class="form-custom-input" name="office" id="utilities_office_select" onchange="this.form.submit()">
+                    <select class="form-custom-input" name="office" id="utilities_office_select" data-submit-on-change>
                         <?php if (!$available_offices): ?>
                             <option value="<?= htmlspecialchars($selected_office, ENT_QUOTES, 'UTF-8') ?>" selected>
                                 <?= htmlspecialchars($selected_office, ENT_QUOTES, 'UTF-8') ?>
@@ -1245,7 +1245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                 <div class="util-row-actions">
                                                     <button form="<?= htmlspecialchars($updateFormId, ENT_QUOTES, 'UTF-8') ?>" class="btn success" type="submit">Save</button>
                                                     <?php if ((int)($r['is_default'] ?? 0) !== 1): ?>
-                                                    <form method="post" onsubmit="return confirm('Delete this entry?');">
+                                                    <form method="post" data-confirm="Delete this entry?">
                                                         <input type="hidden" name="token" value="<?php echo $_SESSION['token']; ?>">
                                                         <input type="hidden" name="office" value="<?= htmlspecialchars($selected_office, ENT_QUOTES, 'UTF-8') ?>">
                                                         <input type="hidden" name="action" value="delete">
@@ -1378,7 +1378,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                     <div class="util-row-actions">
                                                         <button form="<?= htmlspecialchars($updateFormId, ENT_QUOTES, 'UTF-8') ?>" class="btn success" type="submit">Save</button>
                                                         <?php if ((int)($r['is_default'] ?? 0) !== 1): ?>
-                                                        <form method="post" onsubmit="return confirm('Delete this signatory?');">
+                                                        <form method="post" data-confirm="Delete this signatory?">
                                                             <input type="hidden" name="token" value="<?php echo $_SESSION['token']; ?>">
                                                             <input type="hidden" name="office" value="<?= htmlspecialchars($selected_office, ENT_QUOTES, 'UTF-8') ?>">
                                                             <input type="hidden" name="scope" value="dv">
@@ -1407,7 +1407,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
-<script src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
 <?php
 $util_subtabs_initial_tab = $active_util_tab;
 $util_subtabs_valid_tabs = ['ada', 'dv'];

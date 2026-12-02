@@ -11,7 +11,7 @@ function check_login_errors()
         foreach ($errors as $error) {
             $err .=  $error . '  ';
         }
-        echo "<script>functionAlert('Error:   $err', 'login_err_handler_err')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">functionAlert('Error:   $err', 'login_err_handler_err')</script>";
 
         unset($_SESSION['error_login']);
         session_unset();

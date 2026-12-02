@@ -93,6 +93,19 @@ function handler_is_dry_run(): bool
         && ((string) ($_POST['dry_run'] ?? $_REQUEST['dry_run']) === '1');
 }
 
+function pdo_is_deadlock_error(Throwable $e): bool
+{
+    if ($e instanceof PDOException) {
+        $sqlState = strtoupper((string) ($e->errorInfo[0] ?? ''));
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+        if ($sqlState === '40001' || $driverCode === 1213) {
+            return true;
+        }
+    }
+
+    return str_contains(strtolower($e->getMessage()), 'deadlock');
+}
+
 /**
  * @template T
  * @param callable(PDO): T $callback
@@ -102,54 +115,78 @@ function db_transaction(PDO $pdo, callable $callback, bool $dryRun = false): arr
 {
     pdo_configure($pdo);
 
-    try {
-        if ($pdo->inTransaction()) {
-            throw new RuntimeException('Nested transactions are not supported.');
-        }
+    $maxAttempts = 3;
+    $lastError = null;
 
-        $pdo->beginTransaction();
-        $result = $callback($pdo);
+    for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+        try {
+            if ($pdo->inTransaction()) {
+                throw new RuntimeException('Nested transactions are not supported.');
+            }
 
-        pdo_assert_transaction_active(
-            $pdo,
-            'Before completing the database transaction.'
-        );
+            $pdo->beginTransaction();
+            $result = $callback($pdo);
 
-        if ($dryRun) {
-            pdo_safe_rollback($pdo);
+            pdo_assert_transaction_active(
+                $pdo,
+                'Before completing the database transaction.'
+            );
+
+            if ($dryRun) {
+                pdo_safe_rollback($pdo);
+
+                return [
+                    'ok' => true,
+                    'result' => $result,
+                    'error' => null,
+                    'dry_run' => true,
+                ];
+            }
+
+            pdo_safe_commit($pdo);
 
             return [
                 'ok' => true,
                 'result' => $result,
                 'error' => null,
-                'dry_run' => true,
+                'dry_run' => false,
+            ];
+        } catch (Throwable $e) {
+            pdo_safe_rollback($pdo);
+            $lastError = $e;
+
+            if ($attempt < $maxAttempts && pdo_is_deadlock_error($e)) {
+                usleep((25000 * $attempt) + random_int(0, 40000));
+                continue;
+            }
+
+            error_log('db_transaction failed: ' . $e->getMessage());
+            if (handler_is_sql_error($e)) {
+                sql_error_log_record($e);
+            }
+
+            return [
+                'ok' => false,
+                'result' => null,
+                'error' => $e,
+                'dry_run' => $dryRun,
+                'implicit_commit' => $e instanceof TransactionImplicitCommitException,
             ];
         }
-
-        pdo_safe_commit($pdo);
-
-        return [
-            'ok' => true,
-            'result' => $result,
-            'error' => null,
-            'dry_run' => false,
-        ];
-    } catch (Throwable $e) {
-        pdo_safe_rollback($pdo);
-
-        error_log('db_transaction failed: ' . $e->getMessage());
-        if (handler_is_sql_error($e)) {
-            sql_error_log_record($e);
-        }
-
-        return [
-            'ok' => false,
-            'result' => null,
-            'error' => $e,
-            'dry_run' => $dryRun,
-            'implicit_commit' => $e instanceof TransactionImplicitCommitException,
-        ];
     }
+
+    error_log('db_transaction failed: ' . ($lastError instanceof Throwable ? $lastError->getMessage() : 'unknown'));
+    if ($lastError instanceof Throwable && handler_is_sql_error($lastError)) {
+        sql_error_log_record($lastError);
+    }
+
+    return [
+        'ok' => false,
+        'result' => null,
+        'error' => $lastError,
+        'dry_run' => $dryRun,
+        'implicit_commit' => $lastError instanceof TransactionImplicitCommitException,
+    ];
 }
 
 /** Store a toast message for the next full page load (after redirect). */
@@ -197,7 +234,7 @@ function handler_emit_notify(string $message, string $type = 'error', int $ms = 
     );
     $jsonType = json_encode($type, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-    echo '<script>if (typeof showNotify === "function") { showNotify('
+    echo '<script ' . vtrams_csp_nonce_attr() . '>if (typeof showNotify === "function") { showNotify('
         . $jsonMessage . ', ' . $jsonType . ', ' . $ms . '); }</script>';
 }
 

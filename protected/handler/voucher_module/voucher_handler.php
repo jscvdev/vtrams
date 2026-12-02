@@ -119,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                     if ($temp_dump) {
                         $_SESSION['error_dv_encode'] = $temp_dump;
-                        echo "<script>process_functionAlert('Encode failed!', '$redirect_code')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Encode failed!', '$redirect_code')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     } else {
@@ -204,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     // Determine redirect code
                     $redirect_code = 'voucher_redirect';
-                    echo "<script>process_functionAlert('Encode Error: Wrong module used!', '$redirect_code')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Encode Error: Wrong module used!', '$redirect_code')</script>";
                     $_SESSION['token'] = generateToken();
                     die();
                 }
@@ -220,7 +220,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         // Invalid token
         $redirect_code = 'voucher_redirect';
-        echo "<script>process_functionAlert('Invalid token!', '$redirect_code')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid token!', '$redirect_code')</script>";
         $_SESSION['token'] = generateToken();
         die();
     }

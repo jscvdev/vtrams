@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($temp_dump) {
             $_SESSION["error_login"] = $temp_dump;
-            echo "<script>process_functionAlert('Login Error!', 'login_err')</script>";
+            echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Login Error!', 'login_err')</script>";
             die();
         } else {
             //IF TEMP DUMP IS EMPTY PROCEED TO LOGIN
@@ -79,15 +79,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if ($_SESSION['logged_user_section'] == 'RECORDS') {
-                echo "<script>process_functionAlert('Login Success!', 'login_records')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Login Success!', 'login_records')</script>";
             } elseif ($_SESSION['acl'] >= 3 and $_SESSION['acl'] <= 7) {
-                echo "<script>process_functionAlert('Login Success!', 'login_default_normal')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Login Success!', 'login_default_normal')</script>";
             } elseif ($_SESSION['acl'] == 8) {
-                echo "<script>process_functionAlert('Login Success!', 'login_default_authorized')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Login Success!', 'login_default_authorized')</script>";
             } elseif ($_SESSION['acl'] >= 999) {
-                echo "<script>process_functionAlert('Login Success!', 'login_developer')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Login Success!', 'login_developer')</script>";
             } elseif ($_SESSION['acl'] == 888) {
-                echo "<script>process_functionAlert('Login Success!', 'login_default_normal')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Login Success!', 'login_default_normal')</script>";
             }
 
             $pdo = null;

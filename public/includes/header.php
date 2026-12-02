@@ -114,7 +114,7 @@ $header_text = $pageTitleHelper->getHeaderText();
         content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <base href="<?php echo $vtramsPageBaseHref; ?>">
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         window.VTRAMS_APP_BASE = <?php echo json_encode(vtrams_app_path(), JSON_UNESCAPED_SLASHES); ?>;
         window.vtramsUrl = function (path) {
             var base = String(window.VTRAMS_APP_BASE || '/vtrams').replace(/\/$/, '');
@@ -197,9 +197,9 @@ $header_text = $pageTitleHelper->getHeaderText();
             }
         }
     </style>
-    <script src="<?php echo htmlspecialchars(asset_url('../../protected/js/main_content_loader.js', __DIR__ . '/../../protected/js/main_content_loader.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="<?php echo htmlspecialchars(asset_url('../../protected/js/main_content_loader.js', __DIR__ . '/../../protected/js/main_content_loader.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <div class="overlay" id="header_overlay"></div>
 <?php require '../../protected/core/components/notifications/custom_alert.php'; ?>
@@ -208,6 +208,7 @@ $header_text = $pageTitleHelper->getHeaderText();
 
 <body>
     <?php asset_script('../../protected/js/table_loader.js', __DIR__ . '/../../protected/js/table_loader.js'); ?>
+    <?php asset_script('../../protected/js/csp_dom_events.js', __DIR__ . '/../../protected/js/csp_dom_events.js'); ?>
     <div class="popup-form3" id="popupForm3">
         <div class="popupForm-box__container">
             <div class="popupForm-header__container">
@@ -286,7 +287,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                         </div>
                     </div>
                 </div>
-                <script>
+                <script <?php echo vtrams_csp_nonce_attr(); ?>>
                     (function () {
                         var trigger = document.getElementById('headerSqlNotifyTrigger');
                         var panel = document.getElementById('headerSqlNotifyPanel');
@@ -347,11 +348,11 @@ $header_text = $pageTitleHelper->getHeaderText();
                         <i class="ri-arrow-down-s-line header-user-menu__chevron" aria-hidden="true"></i>
                     </button>
                     <ul class="header-user-menu__dropdown" id="select" role="menu">
-                        <li role="menuitem" data-value="2" id="test_click" onclick="changePassword()"><i class="ri-shield-keyhole-line" aria-hidden="true"></i><span>Password</span></li>
+                        <li role="menuitem" data-value="2" id="test_click" data-click="changePassword"><i class="ri-shield-keyhole-line" aria-hidden="true"></i><span>Password</span></li>
                         <li class="header-user-menu__divider" aria-hidden="true"></li>
-                        <li role="menuitem" data-value="3" onclick="functionAlert('Are you sure to logout?', 'logout')"><i class="ri-logout-box-r-line" aria-hidden="true"></i><span>Logout</span></li>
+                        <li role="menuitem" data-value="3" data-alert-message="Are you sure to logout?" data-alert-code="logout"><i class="ri-logout-box-r-line" aria-hidden="true"></i><span>Logout</span></li>
                     </ul>
-                    <script>
+                    <script <?php echo vtrams_csp_nonce_attr(); ?>>
                         function callCD(param) {
                             var xhr = new XMLHttpRequest();
                             var url = '../../protected/change_type.php?param=' + encodeURIComponent(param);
@@ -641,7 +642,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                         </div>
                     <?php endif; ?>
                     <div class="sidebar-link-container">
-                        <a class="sidebar__link" onclick="functionAlert('Are you sure to logout?', 'logout')">
+                        <a class="sidebar__link" href="#" data-alert-message="Are you sure to logout?" data-alert-code="logout">
                             <i class="ri-logout-circle-line"></i>
                             <span class="sidebar__link-name">Logout</span>
                             <span class="sidebar__link-floating">Logout</span>
@@ -652,7 +653,7 @@ $header_text = $pageTitleHelper->getHeaderText();
         </nav>
     </div>
 
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         window.addEventListener('load', function() {
             const activeElement = document.querySelector('.active');
             if (activeElement) {
@@ -664,7 +665,7 @@ $header_text = $pageTitleHelper->getHeaderText();
         });
     </script>
 
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         $(document).ready(function() {
             function fetchPHPPage() {
                 $.ajax({
@@ -682,7 +683,7 @@ $header_text = $pageTitleHelper->getHeaderText();
         });
     </script>
 
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         // Get the current URL
         let currentUrl = window.location.href;
 
@@ -715,7 +716,7 @@ $header_text = $pageTitleHelper->getHeaderText();
     </script>
 
 
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         function confirmLogout() {
             var confirmation = confirm("Are you sure to logout?")
             if (confirmation) {
@@ -729,7 +730,7 @@ $header_text = $pageTitleHelper->getHeaderText();
             }
         }
     </script>
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         function changePassword() {
             function openPopup_header() {
                 document.getElementById("popupForm3").style.display = "block";
@@ -760,7 +761,7 @@ $header_text = $pageTitleHelper->getHeaderText();
 
     <?php $rowCount6 = $header_voucher_pending_count; ?>
     <?php if (!empty($rowCount6)) { ?>
-        <script>
+        <script <?php echo vtrams_csp_nonce_attr(); ?>>
             // Create a style element
             var style = document.createElement('style');
 
@@ -779,7 +780,7 @@ $header_text = $pageTitleHelper->getHeaderText();
 
     <?php $rowCount7 = $header_voucher_incoming_count; ?>
     <?php if (!empty($rowCount7)) { ?>
-        <script>
+        <script <?php echo vtrams_csp_nonce_attr(); ?>>
             // Create a style element
             var style = document.createElement('style');
 
@@ -799,7 +800,7 @@ $header_text = $pageTitleHelper->getHeaderText();
 
     <?php $rowCount8 = $header_voucher_forwarding_count; ?>
     <?php if (!empty($rowCount8)) { ?>
-        <script>
+        <script <?php echo vtrams_csp_nonce_attr(); ?>>
             // Create a style element
             var style = document.createElement('style');
 
@@ -817,7 +818,7 @@ $header_text = $pageTitleHelper->getHeaderText();
 
     <?php $rowCount9 = $header_voucher_sent_count; ?>
     <?php if (!empty($rowCount9)) { ?>
-        <script>
+        <script <?php echo vtrams_csp_nonce_attr(); ?>>
             var style = document.createElement('style');
             var count = <?php echo json_encode($rowCount9); ?>;
             var css = '#vouchers_sent:after { display: inline-block; content: "' + count + '"; }';
@@ -828,7 +829,7 @@ $header_text = $pageTitleHelper->getHeaderText();
 
     <?php $rowCountRetract = $header_retract_approval_count; ?>
     <?php if (!empty($rowCountRetract)) { ?>
-        <script>
+        <script <?php echo vtrams_csp_nonce_attr(); ?>>
             var style = document.createElement('style');
             var count = <?php echo json_encode($rowCountRetract); ?>;
             var css = '#vouchers_retract_approvals:after { display: inline-block; content: "' + count + '"; }';
@@ -838,7 +839,7 @@ $header_text = $pageTitleHelper->getHeaderText();
     <?php } ?>
 
     <?php if (!empty($header_sql_error_unread)) { ?>
-        <script>
+        <script <?php echo vtrams_csp_nonce_attr(); ?>>
             var style = document.createElement('style');
             var count = <?php echo json_encode((int) $header_sql_error_unread); ?>;
             var css = '#sql_error_logs_tab:after { display: inline-block; content: "' + count + '"; }';
@@ -847,7 +848,7 @@ $header_text = $pageTitleHelper->getHeaderText();
         </script>
     <?php } ?>
 
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         var password = document.getElementById("new_password"),
             confirm_password = document.getElementById("confirm_password");
 

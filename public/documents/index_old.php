@@ -84,7 +84,7 @@ if (isset($_SESSION['logged_in']))
         </div>
     </div>
 </body>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     var loader = document.getElementById("pre-loader");
 
     window.addEventListener("load", function () {

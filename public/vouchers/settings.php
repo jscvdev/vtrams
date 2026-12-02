@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../protected/core/components/redirects/redirect_conf
 require_once __DIR__ . '/../../protected/core/components/security/access_control.inc.php';
 // Allow access if user has System Admin role (any ACL); redirect others via JS (headers already sent by header.php)
 if (!AccessControl::hasRole('System Admin')) {
-    echo '<script>window.location.href="' . htmlspecialchars(get_redirect_url('voucher'), ENT_QUOTES, 'UTF-8') . '";</script>';
+    echo '<script ' . vtrams_csp_nonce_attr() . '>window.location.href="' . htmlspecialchars(get_redirect_url('voucher'), ENT_QUOTES, 'UTF-8') . '";</script>';
     echo '<p>Redirecting...</p>';
     exit;
 }
@@ -264,16 +264,16 @@ if (!$current_settings) {
             </div>
 
             <div class="settings-actions">
-                <button type="button" class="btn btn-secondary" onclick="window.location.reload()">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-reload>Cancel</button>
                 <button type="submit" class="btn btn-success" name="update_settings">Save Settings</button>
             </div>
         </form>
     </div>
 </div>
 
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/popscript.js"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Form validation
     document.getElementById('settingsForm').addEventListener('submit', function(e) {
         const systemName = document.getElementById('system_name').value.trim();

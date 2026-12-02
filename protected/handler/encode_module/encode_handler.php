@@ -304,7 +304,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($temp_dump) {
                         $_SESSION['error_encode'] = $temp_dump;
                         $_SESSION['purpose_encode'] = "Encode";
-                        echo "<script>process_functionAlert('Encode Failed!', 'encode_document_process_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Encode Failed!', 'encode_document_process_redirect')</script>";
                         $_SESSION['token'] = generateToken(); // Regenerate token for security
                         die();
                     } else {
@@ -328,12 +328,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         insert_document_tracking($pdo, $document_id, $document_title, $document_description, $document_receive_type, $action_from, $encoded_by, $document_type, $no_pages, $document_receiver, $document_sender, $document_date, $datetime_action, $action, $office_from);
 
                         // Success message and token regeneration
-                        echo "<script>process_functionAlert('Encode success!', 'encode_document_process_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Encode success!', 'encode_document_process_redirect')</script>";
                         $_SESSION['token'] = generateToken();
                         die();
                     }
                 } else {
-                    echo "<script>process_functionAlert('Encode Error: Wrong module used!', 'encode_document_process_redirect')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Encode Error: Wrong module used!', 'encode_document_process_redirect')</script>";
                     // After processing, regenerate the token to ensure it's one-time use
                     $_SESSION['token'] = generateToken();
                     die();
@@ -349,7 +349,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
         // Invalid token
-        echo "<script>process_functionAlert('Invalid token!', 'encode_document_process_redirect')</script>";
+        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Invalid token!', 'encode_document_process_redirect')</script>";
         $_SESSION['token'] = generateToken();
         die();
     }

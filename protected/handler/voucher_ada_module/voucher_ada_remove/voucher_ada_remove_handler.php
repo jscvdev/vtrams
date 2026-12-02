@@ -123,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 //CHECK ANY VALIDATION FAILS ELSE PROCEED TO EXECUTE DATABASE QUERY
                 if ($temp_dump) {
                     $_SESSION['error_voucher_remove'] = $temp_dump;
-                    echo "<script>process_functionAlert('Remove failed!', 'voucher_ada_redirect')</script>";
+                    echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Remove failed!', 'voucher_ada_redirect')</script>";
                     die();
                 } else {
                     // DATABASE STATEMENTS VIA MODE/CTRL
@@ -157,7 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // update_returned_forwarded_voucher($pdo, $processing_no, $action, $datetime_action);
                         // voucher_log_user_action($pdo, $processing_no, $ors_no, $ada_check_no, $dv_no, $payee, $address, $tin_employee_no, $particulars, $amount, $voucher_date,
                         //     $priority, $action, $action_by, $datetime_action, $office_from, $office_to, $encoded_by);
-                        echo "<script>process_functionAlert('Remove success!', 'voucher_ada_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Remove success!', 'voucher_ada_redirect')</script>";
                         die();
                     } else {
                         voucher_remove_voucher($pdo, $processing_no, $dv_no);
@@ -189,12 +189,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // voucher_document_tracking_logging($pdo, $processing_no, $dv_no, $payee, $address, $particulars, $amount, $voucher_date, $datetime_encoded, $action, $datetime_action, $encoded_by, $office_to, $office_from);
                         // voucher_log_user_action($pdo, $processing_no, $ors_no, $ada_check_no, $dv_no, $payee, $address, $tin_employee_no, $particulars, $amount, $voucher_date,
                         //     $priority, $action, $action_by, $datetime_action, $office_from, $office_to, $encoded_by);
-                        echo "<script>process_functionAlert('Remove success!', 'voucher_ada_redirect')</script>";
+                        echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Remove success!', 'voucher_ada_redirect')</script>";
                         die();
                     }
                 }
             } else {
-                echo "<script>process_functionAlert('Remove Error: Wrong module used!', 'voucher_ada_redirect')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Remove Error: Wrong module used!', 'voucher_ada_redirect')</script>";
                 die();
             }
         } catch (PDOException $e) {

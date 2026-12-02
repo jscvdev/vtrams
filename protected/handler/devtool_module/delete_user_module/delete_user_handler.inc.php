@@ -17,10 +17,10 @@ if (!empty($_GET['deleteid'])) {
                 $statement = $pdo->prepare($query);
                 $statement->bindParam(":emp_id", $emp_id);
                 $statement->execute();
-                echo "<script>process_functionAlert('Delete Success!', 'developer_edit_success')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Delete Success!', 'developer_edit_success')</script>";
                 die();
             } else {
-                echo "<script>process_functionAlert('Delete Account: Wrong Module Used!', 'developer_edit_err')</script>";
+                echo "<script " . vtrams_csp_nonce_attr() . ">process_functionAlert('Delete Account: Wrong Module Used!', 'developer_edit_err')</script>";
                 die();
             }
         } catch (PDOException $e) {

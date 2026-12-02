@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../core/components/security/security_headers.inc.php';
+
 /**
  * Shared paths for Apache ErrorDocument pages.
  * Relative hrefs break because the browser URL is still the forbidden directory.

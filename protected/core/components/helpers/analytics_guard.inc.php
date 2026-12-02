@@ -5,7 +5,7 @@
  * This guard removes injected tags and stops those failures from breaking app JS.
  */
 ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
 (function () {
     'use strict';
 

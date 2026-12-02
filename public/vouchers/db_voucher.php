@@ -72,10 +72,10 @@ $dv_logged_user_designations = voucher_logged_user_designations();
 $dv_can_unlock_payee = voucher_user_can_unlock_payee($dv_logged_user_designations);
 ?>
 <!--=============== MAIN ===============!-->
-<script src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
 <?php $dvFormDataJsVer = is_file(__DIR__ . '/../../protected/js/fetch_voucher_form_data.js') ? (int) filemtime(__DIR__ . '/../../protected/js/fetch_voucher_form_data.js') : time(); ?>
-<script src="../../protected/js/fetch_voucher_form_data.js?v=<?= $dvFormDataJsVer ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/fetch_voucher_form_data.js?v=<?= $dvFormDataJsVer ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     window.DV_ACCOUNTING = <?= json_encode([
                                 'uacsMap' => dv_uacs_code_map($pdo),
                                 'contractualTypes' => $dv_contractual_voucher_types,
@@ -577,7 +577,7 @@ $dv_can_unlock_payee = voucher_user_can_unlock_payee($dv_logged_user_designation
         </tbody>
     </table>
 </div>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var dvPrintStyleId = 'dv-print-page-style';
 

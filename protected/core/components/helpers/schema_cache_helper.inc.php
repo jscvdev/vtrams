@@ -66,3 +66,85 @@ function schema_table_has_column(PDO $pdo, string $table, string $column): bool
 {
     return isset(schema_table_column_map($pdo, $table)[$column]);
 }
+
+/**
+ * @return array<string, array<string, mixed>> Field => SHOW COLUMNS row
+ */
+function schema_table_column_defs(PDO $pdo, string $table): array
+{
+    $safe = schema_sanitize_table_name($table);
+    if ($safe === null) {
+        return [];
+    }
+
+    return RequestCache::remember(SCHEMA_CACHE_NS, 'coldefs:' . $safe, static function () use ($pdo, $safe): array {
+        $defs = [];
+        try {
+            $stmt = $pdo->query('SHOW COLUMNS FROM `' . $safe . '`');
+            $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+            foreach ($rows as $row) {
+                if (isset($row['Field'])) {
+                    $defs[(string) $row['Field']] = $row;
+                }
+            }
+        } catch (Throwable) {
+            $defs = [];
+        }
+
+        return $defs;
+    });
+}
+
+function schema_column_mysql_type(PDO $pdo, string $table, string $column): string
+{
+    $defs = schema_table_column_defs($pdo, $table);
+
+    return strtolower(trim((string) ($defs[$column]['Type'] ?? '')));
+}
+
+function schema_column_is_varchar(PDO $pdo, string $table, string $column, int $length): bool
+{
+    return schema_column_mysql_type($pdo, $table, $column) === 'varchar(' . $length . ')';
+}
+
+function schema_index_exists(PDO $pdo, string $table, string $indexName): bool
+{
+    $safe = schema_sanitize_table_name($table);
+    $index = schema_sanitize_table_name($indexName);
+    if ($safe === null || $index === null) {
+        return false;
+    }
+
+    $indexes = RequestCache::remember(SCHEMA_CACHE_NS, 'indexes:' . $safe, static function () use ($pdo, $safe): array {
+        $found = [];
+        try {
+            $stmt = $pdo->query('SHOW INDEX FROM `' . $safe . '`');
+            $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+            foreach ($rows as $row) {
+                $name = (string) ($row['Key_name'] ?? '');
+                if ($name !== '') {
+                    $found[$name] = true;
+                }
+            }
+        } catch (Throwable) {
+            $found = [];
+        }
+
+        return $found;
+    });
+
+    return isset($indexes[$index]);
+}
+
+function schema_invalidate_table(string $table): void
+{
+    $safe = schema_sanitize_table_name($table);
+    if ($safe === null) {
+        return;
+    }
+
+    RequestCache::forget(SCHEMA_CACHE_NS, 'exists:' . $safe);
+    RequestCache::forget(SCHEMA_CACHE_NS, 'columns:' . $safe);
+    RequestCache::forget(SCHEMA_CACHE_NS, 'coldefs:' . $safe);
+    RequestCache::forget(SCHEMA_CACHE_NS, 'indexes:' . $safe);
+}

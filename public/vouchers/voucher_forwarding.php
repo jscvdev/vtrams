@@ -1422,7 +1422,7 @@ if ($showCashierArchiveCol) {
                             if ($isAlternateWorkflowRole && !$treatAsSameOfficeWorkflow) {
                                 if ($showForwardCol && !$roleCashiers) {
                                     if ($canShowProcess && $processProcessed && ($transmitEmpty || $transmitDone)) {
-                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" onclick="hideProcessors()" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
+                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" data-click="hideProcessors" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     } else {
                                         $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     }
@@ -1440,9 +1440,9 @@ if ($showCashierArchiveCol) {
                             } elseif ($roleAccounting || $roleProcessor) {
                                 if (!$roleCashiers) {
                                     if ($processProcessed && $roleAccountantIII) {
-                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" onclick="hideProcessors()" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
+                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" data-click="hideProcessors" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     } elseif ($processProcessed && ($transmitEmpty || $transmitDone)) {
-                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" onclick="hideProcessors()" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
+                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" data-click="hideProcessors" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     } else {
                                         $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     }
@@ -1460,7 +1460,7 @@ if ($showCashierArchiveCol) {
                                 }
                             } elseif ($roleIcu && $showForwardCol && !$roleCashiers) {
                                 if ($processProcessed && ($transmitEmpty || $transmitDone)) {
-                                    $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" onclick="hideProcessors()" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
+                                    $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" data-click="hideProcessors" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                 } else {
                                     $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                 }
@@ -1469,9 +1469,9 @@ if ($showCashierArchiveCol) {
                                     if ($roleBudget && $transmitEmpty) {
                                         $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     } elseif ($roleBudget && $transmitDone) {
-                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" onclick="hideBudgetOfficerChief()" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
+                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" data-click="hideBudgetOfficerChief" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     } elseif ($roleCashiers && $transmitDone) {
-                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" onclick="hideCashierOfficerChief()" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
+                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" data-click="hideCashierOfficerChief" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     } elseif ($roleCashiers && $transmitEmpty) {
                                         $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     } elseif ($roleOfficePenro && ($transmitEmpty || $transmitDone)) {
@@ -1479,7 +1479,7 @@ if ($showCashierArchiveCol) {
                                     } elseif ($rolePlanning && $transmitEmpty) {
                                         $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     } elseif ($rolePlanning && $transmitDone) {
-                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" onclick="hidePlanningOfficerChief()" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
+                                        $forwardHtml = '<button class="btn voucher-table-action-btn pPop" id="openPopup" name="btn-forward" data-click="hidePlanningOfficerChief" type="button" aria-label="Forward" title="Forward"><i class="ri-send-plane-line" aria-hidden="true"></i><span>Forward</span></button>';
                                     }
                                 }
                                 if (
@@ -1629,9 +1629,9 @@ if ($showCashierArchiveCol) {
     </div>
 </div>
 
-<script src="../../protected/js/qr_scanner_search.js"></script>
-<script src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/qr_scanner_search.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var inp = document.getElementById('filterInput');
         if (!inp) return;
@@ -1668,7 +1668,7 @@ if ($showCashierArchiveCol) {
         }
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var typeFilter = document.getElementById('filterInputType');
         var form = document.getElementById('forwardingFilterForm');
@@ -1735,7 +1735,7 @@ if ($showCashierArchiveCol) {
         });
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var table = document.getElementById('my-Table');
         if (!table) return;
@@ -1859,7 +1859,7 @@ if ($showCashierArchiveCol) {
         window.addEventListener('resize', syncOpenRowMenu);
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var main = document.getElementById('main');
         var tableCard = document.querySelector('.voucher-card--table');
@@ -1896,7 +1896,7 @@ if ($showCashierArchiveCol) {
     })();
 </script>
 <?php if ($invalidSearch): ?>
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         document.addEventListener('DOMContentLoaded', function() {
             if (typeof showNotify === 'function') {
                 showNotify('Invalid search: remove special characters or shorten your query.', 'warning', 2600);
@@ -1904,7 +1904,7 @@ if ($showCashierArchiveCol) {
         });
     </script>
 <?php elseif (trim($rawQ) !== '' && $q !== '' && $displayTotal < 1): ?>
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         document.addEventListener('DOMContentLoaded', function() {
             if (typeof showNotify === 'function') {
                 showNotify('No matching forwarding vouchers for your search.', 'warning', 2200);
@@ -1913,7 +1913,7 @@ if ($showCashierArchiveCol) {
     </script>
 <?php endif; ?>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     function hideProcessors() {
         document.querySelector(".Accounting_Officer").style.display = 'none'; //HIDE ACCOUNTING OFFICER OPTIONS
         document.querySelector(".Processor").style.display = 'none';
@@ -1941,7 +1941,7 @@ if ($showCashierArchiveCol) {
     }
 </script>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     const selectElements2 = document.querySelectorAll(".form-custom-input"); // Get all form elements
     const target2 = "<?php echo $_SESSION['logged_user_designation']; ?>";
     const isLiaisonOfficer = <?php echo $isLiaisonOfficer ? 'true' : 'false'; ?>;
@@ -2511,17 +2511,17 @@ if ($showCashierArchiveCol) {
 </script>
 
 <!--=============== MAIN.JS ===============!-->
-<script src="../../protected/js/main.js"></script>
-<script src="../../protected/js/amount_helper.js"></script>
-<script src="../../protected/js/voucher.js"></script>
-<script src="../../protected/js/voucher_process_history_display.js"></script>
-<script src="../../protected/js/popscript.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/main.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/amount_helper.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher_process_history_display.js"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/popscript.js"></script>
 <?php
 $voucherActionConfirmJsPath = __DIR__ . '/../../protected/js/voucher_action_confirm.js';
 $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemtime($voucherActionConfirmJsPath) : time();
 ?>
-<script src="../../protected/js/voucher_action_confirm.js?v=<?= $voucherActionConfirmJsVer ?>"></script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?> src="../../protected/js/voucher_action_confirm.js?v=<?= $voucherActionConfirmJsVer ?>"></script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     function escapeHtml(s) {
         if (s == null) return '';
         var div = document.createElement('div');
@@ -3293,7 +3293,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
 </div>
 <div class="overlay voucher-premium-overlay" id="historyOverlay" style="display:none;"></div>
 
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         const modal = document.getElementById('historyModal');
         const overlay = document.getElementById('historyOverlay');
@@ -3311,7 +3311,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
     })();
 </script>
 <?php if ($showCashierArchiveCol) : ?>
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         (function() {
             var fwdAdaSignatoryDefaults = <?= json_encode(
                                                 $ada_option_defaults,
@@ -4333,7 +4333,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
                 <p id="archive_process_form_title">Process Voucher</p>
                 <i class="ri-close-fill close-icon" id="close_archive_ada_header" role="button" tabindex="0" aria-label="Close"></i>
             </div>
-            <form class="f-container fwdArchiveTargetForm" id="myForm_ArchiveProcessing" action="#" method="post" onsubmit="return false;">
+            <form class="f-container fwdArchiveTargetForm" id="myForm_ArchiveProcessing" action="#" method="post" data-prevent-submit>
                 <div class="box-body__container flex-row">
                     <div class="popupForm-body__container">
                         <div class="form-container">
@@ -4442,7 +4442,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
         </div>
     </div>
 <?php endif; ?>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     // Return options popup (Forwarding table)
     (function() {
         const popup = document.getElementById('returnOptionsPopup');
@@ -4857,7 +4857,7 @@ $voucherActionConfirmJsVer = is_file($voucherActionConfirmJsPath) ? (int) filemt
         }
     })();
 </script>
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     (function() {
         var viewBtn = document.getElementById('view_coa_requirements_btn');
         var modal = document.getElementById('coaOptionsModal');

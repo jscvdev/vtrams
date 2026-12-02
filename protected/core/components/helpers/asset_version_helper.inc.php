@@ -83,5 +83,6 @@ function asset_stylesheet(string $href, string $absolutePath): void
  */
 function asset_script(string $src, string $absolutePath): void
 {
-    echo '<script src="' . htmlspecialchars(asset_url($src, $absolutePath), ENT_QUOTES, 'UTF-8') . '"></script>' . "\n";
+    $nonce = function_exists('vtrams_csp_nonce_attr') ? ' ' . vtrams_csp_nonce_attr() : '';
+    echo '<script' . $nonce . ' src="' . htmlspecialchars(asset_url($src, $absolutePath), ENT_QUOTES, 'UTF-8') . '"></script>' . "\n";
 }

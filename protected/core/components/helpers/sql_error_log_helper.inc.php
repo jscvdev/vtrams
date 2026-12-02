@@ -125,24 +125,34 @@ function sql_error_logs_ensure_schema(?PDO $pdo = null): void
 
     $done = true;
 
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS sql_error_logs (
-            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            triggered_at DATETIME NOT NULL,
-            user_name VARCHAR(255) NOT NULL DEFAULT '',
-            user_udc VARCHAR(64) NOT NULL DEFAULT '',
-            handler VARCHAR(255) NOT NULL DEFAULT '',
-            error_type VARCHAR(128) NOT NULL DEFAULT '',
-            sql_state VARCHAR(16) NOT NULL DEFAULT '',
-            driver_code VARCHAR(32) NOT NULL DEFAULT '',
-            error_message TEXT NOT NULL,
-            request_uri VARCHAR(512) NOT NULL DEFAULT '',
-            viewed_at DATETIME NULL,
-            viewed_by VARCHAR(255) NULL,
-            KEY idx_sql_error_unviewed (viewed_at, triggered_at),
-            KEY idx_sql_error_triggered (triggered_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    ");
+    require_once __DIR__ . '/schema_cache_helper.inc.php';
+    if (schema_table_exists($pdo, 'sql_error_logs')) {
+        return;
+    }
+
+    try {
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS sql_error_logs (
+                id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                triggered_at DATETIME NOT NULL,
+                user_name VARCHAR(255) NOT NULL DEFAULT '',
+                user_udc VARCHAR(64) NOT NULL DEFAULT '',
+                handler VARCHAR(255) NOT NULL DEFAULT '',
+                error_type VARCHAR(128) NOT NULL DEFAULT '',
+                sql_state VARCHAR(16) NOT NULL DEFAULT '',
+                driver_code VARCHAR(32) NOT NULL DEFAULT '',
+                error_message TEXT NOT NULL,
+                request_uri VARCHAR(512) NOT NULL DEFAULT '',
+                viewed_at DATETIME NULL,
+                viewed_by VARCHAR(255) NULL,
+                KEY idx_sql_error_unviewed (viewed_at, triggered_at),
+                KEY idx_sql_error_triggered (triggered_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+        schema_invalidate_table('sql_error_logs');
+    } catch (Throwable) {
+        // Concurrent first-time create is safe to ignore.
+    }
 }
 
 function sql_error_log_record(Throwable $e, ?string $handler = null): void

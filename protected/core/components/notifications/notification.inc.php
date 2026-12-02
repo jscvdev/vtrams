@@ -63,7 +63,7 @@ define('DVSYS_NOTIFICATION_LOADED', true);
 <div id="notifyTopRight" class="notify-top-right" role="alert" aria-live="polite"></div>
 
 <!-- Notification System JavaScript -->
-<script>
+<script <?php echo vtrams_csp_nonce_attr(); ?>>
     /**
      * Show a toast notification in the top-right corner
      * @param {string} message - The message to display

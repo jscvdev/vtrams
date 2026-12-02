@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/components/helpers/amount_helper.inc.php';
+require_once __DIR__ . '/../../core/components/helpers/schema_cache_helper.inc.php';
 
 /**
  * Best-effort DDL helper (legacy installs may already have dv_entries with a different shape).
@@ -18,6 +19,9 @@ function dv_entries_try_exec(object $pdo, string $sql): void
 
     try {
         $pdo->exec($sql);
+        if (preg_match('/\b(?:ALTER|CREATE|DROP|RENAME)\s+TABLE\s+`?([a-zA-Z0-9_]+)`?/i', $sql, $m)) {
+            schema_invalidate_table($m[1]);
+        }
     } catch (Throwable) {
         // Duplicate column / duplicate key name / incompatible state — safe to ignore for idempotent migration.
     }
@@ -32,36 +36,58 @@ function dv_entries_migrate_legacy_shape(object $pdo): void
         return;
     }
 
-    $pk = $pdo->query("SHOW KEYS FROM dv_entries WHERE Key_name = 'PRIMARY'")->fetch(PDO::FETCH_ASSOC);
-    if ($pk === false) {
+    $defs = schema_table_column_defs($pdo, 'dv_entries');
+    if ($defs === []) {
+        return;
+    }
+
+    if (!schema_index_exists($pdo, 'dv_entries', 'PRIMARY')) {
         dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries ADD PRIMARY KEY (id)');
     }
 
-    $idCol = $pdo->query("SHOW COLUMNS FROM dv_entries WHERE Field = 'id'")->fetch(PDO::FETCH_ASSOC);
-    if (is_array($idCol) && stripos((string)($idCol['Extra'] ?? ''), 'auto_increment') === false) {
+    $idExtra = strtolower((string) ($defs['id']['Extra'] ?? ''));
+    if (isset($defs['id']) && !str_contains($idExtra, 'auto_increment')) {
         dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY COLUMN id INT UNSIGNED NOT NULL AUTO_INCREMENT');
     }
 
-    dv_entries_try_exec($pdo, "ALTER TABLE dv_entries ADD COLUMN ors_no VARCHAR(64) NOT NULL DEFAULT '' AFTER ada_check_no");
-    dv_entries_try_exec($pdo, "ALTER TABLE dv_entries ADD COLUMN office_from VARCHAR(255) NOT NULL DEFAULT '' AFTER encoded_by");
+    if (!isset($defs['ors_no'])) {
+        dv_entries_try_exec($pdo, "ALTER TABLE dv_entries ADD COLUMN ors_no VARCHAR(64) NOT NULL DEFAULT '' AFTER ada_check_no");
+    }
+    if (!isset($defs['office_from'])) {
+        dv_entries_try_exec($pdo, "ALTER TABLE dv_entries ADD COLUMN office_from VARCHAR(255) NOT NULL DEFAULT '' AFTER encoded_by");
+    }
 
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY payee VARCHAR(512) NOT NULL');
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY encoded_from VARCHAR(255) NOT NULL');
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY encoded_by VARCHAR(255) NOT NULL');
-    dv_entries_try_exec($pdo, "ALTER TABLE dv_entries MODIFY address VARCHAR(512) NOT NULL DEFAULT ''");
-    dv_entries_try_exec($pdo, "ALTER TABLE dv_entries MODIFY tin_employee_no VARCHAR(255) NOT NULL DEFAULT ''");
-    dv_entries_try_exec($pdo, "ALTER TABLE dv_entries MODIFY amount VARCHAR(64) NOT NULL DEFAULT ''");
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY particulars TEXT NULL');
-    dv_entries_try_exec($pdo, "ALTER TABLE dv_entries MODIFY datetime_encoded VARCHAR(64) NOT NULL DEFAULT ''");
+    $modifyIfNeeded = static function (object $pdo, array $defs, string $column, string $wantType, string $sql) {
+        $have = strtolower(trim((string) ($defs[$column]['Type'] ?? '')));
+        if ($have !== '' && $have === strtolower($wantType)) {
+            return;
+        }
+        if ($have === '' && !isset($defs[$column])) {
+            return;
+        }
+        dv_entries_try_exec($pdo, $sql);
+    };
 
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY coa_options TEXT NULL');
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY coa_category VARCHAR(255) NULL');
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY coa_subsection VARCHAR(255) NULL');
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY return_remarks TEXT NULL');
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries MODIFY process_history TEXT NULL');
+    $modifyIfNeeded($pdo, $defs, 'payee', 'varchar(512)', 'ALTER TABLE dv_entries MODIFY payee VARCHAR(512) NOT NULL');
+    $modifyIfNeeded($pdo, $defs, 'encoded_from', 'varchar(255)', 'ALTER TABLE dv_entries MODIFY encoded_from VARCHAR(255) NOT NULL');
+    $modifyIfNeeded($pdo, $defs, 'encoded_by', 'varchar(255)', 'ALTER TABLE dv_entries MODIFY encoded_by VARCHAR(255) NOT NULL');
+    $modifyIfNeeded($pdo, $defs, 'address', 'varchar(512)', "ALTER TABLE dv_entries MODIFY address VARCHAR(512) NOT NULL DEFAULT ''");
+    $modifyIfNeeded($pdo, $defs, 'tin_employee_no', 'varchar(255)', "ALTER TABLE dv_entries MODIFY tin_employee_no VARCHAR(255) NOT NULL DEFAULT ''");
+    $modifyIfNeeded($pdo, $defs, 'amount', 'varchar(64)', "ALTER TABLE dv_entries MODIFY amount VARCHAR(64) NOT NULL DEFAULT ''");
+    $modifyIfNeeded($pdo, $defs, 'particulars', 'text', 'ALTER TABLE dv_entries MODIFY particulars TEXT NULL');
+    $modifyIfNeeded($pdo, $defs, 'datetime_encoded', 'varchar(64)', "ALTER TABLE dv_entries MODIFY datetime_encoded VARCHAR(64) NOT NULL DEFAULT ''");
+    $modifyIfNeeded($pdo, $defs, 'coa_options', 'text', 'ALTER TABLE dv_entries MODIFY coa_options TEXT NULL');
+    $modifyIfNeeded($pdo, $defs, 'coa_category', 'varchar(255)', 'ALTER TABLE dv_entries MODIFY coa_category VARCHAR(255) NULL');
+    $modifyIfNeeded($pdo, $defs, 'coa_subsection', 'varchar(255)', 'ALTER TABLE dv_entries MODIFY coa_subsection VARCHAR(255) NULL');
+    $modifyIfNeeded($pdo, $defs, 'return_remarks', 'text', 'ALTER TABLE dv_entries MODIFY return_remarks TEXT NULL');
+    $modifyIfNeeded($pdo, $defs, 'process_history', 'text', 'ALTER TABLE dv_entries MODIFY process_history TEXT NULL');
 
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries ADD UNIQUE KEY uq_dv_entries_processing_no (processing_no)');
-    dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries ADD COLUMN created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP');
+    if (!schema_index_exists($pdo, 'dv_entries', 'uq_dv_entries_processing_no')) {
+        dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries ADD UNIQUE KEY uq_dv_entries_processing_no (processing_no)');
+    }
+    if (!isset($defs['created_at'])) {
+        dv_entries_try_exec($pdo, 'ALTER TABLE dv_entries ADD COLUMN created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP');
+    }
 }
 
 /**
@@ -249,8 +275,17 @@ function vouchers_amount_ensure_string_column(object $pdo): void
     ];
 
     foreach ($tables as $table) {
-        dv_entries_try_exec($pdo, "ALTER TABLE `{$table}` MODIFY amount VARCHAR(64) NOT NULL DEFAULT ''");
-        dv_entries_try_exec($pdo, "ALTER TABLE `{$table}` MODIFY charged_amount VARCHAR(64) NULL DEFAULT NULL");
+        if (!schema_table_exists($pdo, $table)) {
+            continue;
+        }
+        if (!schema_column_is_varchar($pdo, $table, 'amount', 64) && schema_table_has_column($pdo, $table, 'amount')) {
+            dv_entries_try_exec($pdo, "ALTER TABLE `{$table}` MODIFY amount VARCHAR(64) NOT NULL DEFAULT ''");
+        }
+        if (schema_table_has_column($pdo, $table, 'charged_amount')
+            && !schema_column_is_varchar($pdo, $table, 'charged_amount', 64)
+        ) {
+            dv_entries_try_exec($pdo, "ALTER TABLE `{$table}` MODIFY charged_amount VARCHAR(64) NULL DEFAULT NULL");
+        }
     }
 }
 
@@ -263,7 +298,9 @@ function vouchers_ensure_ors_no_column(object $pdo): void
     }
     $done = true;
 
-    dv_entries_try_exec($pdo, "ALTER TABLE `vouchers` ADD COLUMN `ors_no` VARCHAR(64) NOT NULL DEFAULT '' AFTER `ada_check_no`");
+    if (!schema_table_has_column($pdo, 'vouchers', 'ors_no')) {
+        dv_entries_try_exec($pdo, "ALTER TABLE `vouchers` ADD COLUMN `ors_no` VARCHAR(64) NOT NULL DEFAULT '' AFTER `ada_check_no`");
+    }
 }
 
 /** Legacy installs: id may be NOT NULL without AUTO_INCREMENT (breaks return-to-encoder INSERT). */

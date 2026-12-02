@@ -7,9 +7,9 @@ require_once __DIR__ . '/alert_settings.inc.php';
 
 <head>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.1.0/remixicon.css" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?> src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
-    <script>
+    <script <?php echo vtrams_csp_nonce_attr(); ?>>
         // Centralized redirect map from core/components/redirects/redirect_config.inc.php
         // Use a global singleton to avoid "already been declared" when this component is included multiple times.
         window.redirectMap = window.redirectMap || <?php echo get_redirect_map_js_json(); ?>;
