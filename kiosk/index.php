@@ -299,7 +299,7 @@ $kiosk_ordinal = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'
 
             resultsContainer.innerHTML = '<tr><td colspan="' + COL_COUNT + '" class="kiosk-table-msg">Searching…</td></tr>';
 
-            fetch(<?php echo json_encode(public_page_url('search.php'), JSON_UNESCAPED_SLASHES); ?>, {
+            fetch((typeof window.vtramsUrl === 'function' ? window.vtramsUrl('search.php') : <?php echo json_encode(vtrams_app_path() . '/search.php', JSON_UNESCAPED_SLASHES); ?>), {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded'
@@ -357,8 +357,8 @@ $kiosk_ordinal = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'
     })();
 </script>
 
-<script src="<?php echo htmlspecialchars(asset_url('main.js', __DIR__ . '/main.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
-<script src="<?php echo htmlspecialchars(asset_url('script.js', __DIR__ . '/script.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+<script src="<?php echo htmlspecialchars(asset_url(vtrams_app_path() . '/kiosk/main.js', __DIR__ . '/main.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+<script src="<?php echo htmlspecialchars(asset_url(vtrams_app_path() . '/kiosk/script.js', __DIR__ . '/script.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 </body>
 
 </html>

@@ -7,8 +7,12 @@ require_once __DIR__ . '/../protected/page_title_helper.inc.php';
 require_once __DIR__ . '/../protected/core/components/helpers/asset_version_helper.inc.php';
 require_once __DIR__ . '/../protected/core/components/redirects/redirect_config.inc.php';
 
-$kioskPageBaseHref = htmlspecialchars(rtrim(redirect_base_url(), '/') . '/kiosk/index.php', ENT_QUOTES, 'UTF-8');
-$kioskHomeUrl = htmlspecialchars(public_page_url('kiosk.php'), ENT_QUOTES, 'UTF-8');
+$kioskAppPath = vtrams_app_path();
+$kioskPageBaseHref = htmlspecialchars(vtrams_page_base_href(), ENT_QUOTES, 'UTF-8');
+$kioskHomeUrl = htmlspecialchars($kioskAppPath . '/kiosk.php', ENT_QUOTES, 'UTF-8');
+$kioskStylesHref = $kioskAppPath . '/public/styles/css/';
+$kioskAssetsHref = $kioskAppPath . '/public/assets/';
+$kioskProtectedHref = $kioskAppPath . '/protected/';
 
 /** @var PageTitleHelper $pageTitleHelper */
 $pageTitleHelper = new PageTitleHelper($pdo);
@@ -27,13 +31,20 @@ $kioskStylesDir = __DIR__ . '/../public/styles/css';
         content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <base href="<?php echo $kioskPageBaseHref; ?>">
+    <script>
+        window.VTRAMS_APP_BASE = <?php echo json_encode($kioskAppPath, JSON_UNESCAPED_SLASHES); ?>;
+        window.vtramsUrl = function (path) {
+            var base = String(window.VTRAMS_APP_BASE || '/vtrams').replace(/\/$/, '');
+            return base + '/' + String(path || '').replace(/^\//, '');
+        };
+    </script>
     <title><?php echo htmlspecialchars($browser_title, ENT_QUOTES, 'UTF-8'); ?></title>
     <?php
-    asset_base_stylesheets('../public/styles/css/', $kioskStylesDir);
-    asset_stylesheet('kiosk.css', __DIR__ . '/kiosk.css');
+    asset_base_stylesheets($kioskStylesHref, $kioskStylesDir);
+    asset_stylesheet($kioskAppPath . '/kiosk/kiosk.css', __DIR__ . '/kiosk.css');
     ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.1.0/remixicon.css" />
-    <link rel="shortcut icon" href="../public/assets/icons/DENR3.ico">
+    <link rel="shortcut icon" href="<?php echo htmlspecialchars($kioskAssetsHref . 'icons/DENR3.ico', ENT_QUOTES, 'UTF-8'); ?>">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -42,14 +53,14 @@ $kioskStylesDir = __DIR__ . '/../public/styles/css';
 <?php require_once __DIR__ . '/../protected/core/components/notifications/notification.inc.php'; ?>
 
 <body class="kiosk-body">
-    <?php asset_script('../protected/js/table_loader.js', __DIR__ . '/../protected/js/table_loader.js'); ?>
+    <?php asset_script($kioskProtectedHref . 'js/table_loader.js', __DIR__ . '/../protected/js/table_loader.js'); ?>
     <div class="popup-form3" id="popupForm3">
         <div class="popupForm-box__container">
             <div class="popupForm-header__container">
                 <p>Change Password</p>
                 <i class="ri-close-fill close-icon" id="change_password_close"></i>
             </div>
-            <form action="../protected/handler/change_password_module/change_password_handler.php" class="f-container" method="post" id="myForm">
+            <form action="<?php echo htmlspecialchars($kioskProtectedHref . 'handler/change_password_module/change_password_handler.php', ENT_QUOTES, 'UTF-8'); ?>" class="f-container" method="post" id="myForm">
                 <div class="box-body__container">
                     <div class="popupForm-body__container">
                         <div class="form-container">
@@ -83,7 +94,7 @@ $kioskStylesDir = __DIR__ . '/../public/styles/css';
                 </div>
                 <div class="header-logo__container">
                     <a href="<?php echo $kioskHomeUrl; ?>" class="header__logo">
-                        <img src="../public/assets/img/vtlogo2.png" alt="">
+                        <img src="<?php echo htmlspecialchars($kioskAssetsHref . 'img/vtlogo2.png', ENT_QUOTES, 'UTF-8'); ?>" alt="">
                     </a>
                     <p><?php echo htmlspecialchars($header_text, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>

@@ -96,6 +96,10 @@ if (!function_exists('vtrams_page_base_href')) {
             }
         }
 
+        if ($file === 'kiosk.php' && $appRoot !== '' && is_file($appRoot . '/kiosk/index.php')) {
+            return $appPath . '/kiosk/index.php';
+        }
+
         if ($file !== '' && $appRoot !== '') {
             foreach ($folders as $folder) {
                 if (is_file($appRoot . $folder . $file)) {
