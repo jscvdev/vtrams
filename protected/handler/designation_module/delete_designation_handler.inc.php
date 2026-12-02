@@ -29,7 +29,7 @@ try {
     $stmt->execute([':id' => $id]);
     $_SESSION['designation_success'] = 'Designation deleted successfully.';
 } catch (PDOException $e) {
-    $_SESSION['designation_error'] = 'Failed to delete designation: ' . $e->getMessage();
+    handler_sql_error_session($e, 'designation_error', 'designations');
 }
 redirect_to('designations');
 exit;

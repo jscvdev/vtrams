@@ -142,6 +142,8 @@ function vouchers_bootstrap_schema(object $pdo): void
 
     $bootstrapped = true;
     ensure_dv_entries_table($pdo);
+    require_once __DIR__ . '/../../core/components/helpers/sql_error_log_helper.inc.php';
+    sql_error_logs_ensure_schema($pdo);
     vouchers_amount_ensure_string_column($pdo);
     vouchers_ensure_id_auto_increment($pdo);
     vouchers_ensure_ors_no_column($pdo);

@@ -37,6 +37,7 @@ try {
         'sessionOffice' => utilities_signatory_default_office(),
     ]), $jsonFlags);
 } catch (Throwable $e) {
+    handler_capture_sql_error($e);
     http_response_code(500);
-    echo json_encode(['error' => 'Failed to load signatories'], $jsonFlags);
+    echo json_encode(['error' => handler_is_sql_error($e) ? handler_user_sql_error_message() : 'Failed to load signatories'], $jsonFlags);
 }

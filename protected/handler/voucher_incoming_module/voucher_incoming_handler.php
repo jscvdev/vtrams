@@ -349,7 +349,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     handler_redirect_with_notify('Wrong module used.', 'voucher_incoming_redirect', 'error', 4000);
                 }
             } catch (PDOException $e) {
-                echo $e->getMessage();
+                handler_handle_sql_error($e, 'voucher_incoming_redirect');
                 // die();
             }
 
@@ -359,7 +359,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['token'] = generateToken();
             die();
         } catch (PDOException $e) {
-            echo $e->getMessage();
+            handler_handle_sql_error($e, 'voucher_incoming_redirect');
             // die();
         }
     } else {

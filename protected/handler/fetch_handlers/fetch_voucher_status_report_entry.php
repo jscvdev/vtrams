@@ -29,8 +29,9 @@ $scope = voucher_status_report_scope($pdo, trim((string) ($_SESSION['logged_user
 try {
     $entry = voucher_status_report_fetch_entry_detail($pdo, $scope, $processingNo);
 } catch (Throwable $e) {
+    handler_capture_sql_error($e);
     http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'Unable to load voucher']);
+    echo json_encode(['success' => false, 'error' => handler_is_sql_error($e) ? handler_user_sql_error_message() : 'Unable to load voucher']);
     exit;
 }
 if ($entry === null) {

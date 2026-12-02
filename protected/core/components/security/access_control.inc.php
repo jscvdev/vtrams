@@ -81,6 +81,7 @@ class AccessControl
         'routing.php' => ['System Admin'],
         'auditing.php' => ['System Admin'],
         'voucher_retract_approvals.php' => ['System Admin'],
+        'sql_error_logs.php' => ['System Admin'],
     ];
 
     /**
@@ -222,6 +223,8 @@ class AccessControl
             'voucher_performance.php' => 'canAccessExtended',
             'voucher_returned_liaison.php' => 'canAccessLiaisonReturnedVouchers',
             'voucher_retract_approvals.php' => 'canAccessRetractApprovals',
+            'sql_error_logs.php' => 'canAccessSqlErrorLogs',
+            'sql_error_logs_handler.php' => 'canAccessSqlErrorLogs',
             'processing_calendar_handler.php' => 'canAccessOverviewReports',
         ];
     }
@@ -230,6 +233,14 @@ class AccessControl
      * Retract approval queue for processed vouchers (System Admin only).
      */
     public static function canAccessRetractApprovals(): bool
+    {
+        return self::hasRole('System Admin');
+    }
+
+    /**
+     * Persistent SQL error log notifications (System Admin only).
+     */
+    public static function canAccessSqlErrorLogs(): bool
     {
         return self::hasRole('System Admin');
     }

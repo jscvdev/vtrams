@@ -92,8 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect_to('settings');
             }
         } catch (PDOException $e) {
-            $_SESSION['settings_error'] = 'Database error: ' . $e->getMessage();
-            redirect_to('settings');
+            handler_sql_error_session($e, 'settings_error', 'settings');
         }
     } else {
         // Invalid token

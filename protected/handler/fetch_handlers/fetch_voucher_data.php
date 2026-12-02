@@ -232,7 +232,8 @@ try {
     }
     echo $encoded;
 } catch (Throwable $e) {
+    handler_capture_sql_error($e);
     header('Content-Type: application/json; charset=UTF-8');
     http_response_code(500);
-    echo json_encode(['error' => 'Server error', 'detail' => $e->getMessage()]);
+    echo json_encode(['error' => handler_is_sql_error($e) ? handler_user_sql_error_message() : 'Server error']);
 }

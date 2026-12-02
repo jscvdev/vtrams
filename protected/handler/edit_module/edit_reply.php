@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 echo "<script>process_functionAlert('Edit error: Wrong Module Used!', 'edit_reply_document_err')</script>";
             }
         } catch (PDOException $e) {
-            echo $e->getMessage();
+            handler_handle_sql_error($e, 'edit_reply_document_err');
         }
 
         $pdo = null;
@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         die();
     } catch (PDOException $e) {
-        echo $e->getMessage();
+        handler_handle_sql_error($e, 'edit_reply_document_err');
     }
 } else {
     require_once __DIR__ . '/../../../core/components/redirects/redirect_config.inc.php';

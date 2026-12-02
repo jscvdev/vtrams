@@ -29,6 +29,5 @@ try {
     echo "<script>process_functionAlert('User unblocked successfully.', 'developer_edit_success')</script>";
     die();
 } catch (PDOException $e) {
-    echo "<script>process_functionAlert('Unblock Failed.', 'developer_edit_err')</script>";
-    die();
+    handler_handle_sql_error($e, 'developer_edit_err');
 }

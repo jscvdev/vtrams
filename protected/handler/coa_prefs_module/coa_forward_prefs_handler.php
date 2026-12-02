@@ -44,8 +44,8 @@ if ($method === 'GET') {
             'items' => $items ?? [],
         ]);
     } catch (PDOException $e) {
-        error_log('coa_forward_prefs GET: ' . $e->getMessage());
-        coa_forward_prefs_json_response(['ok' => false, 'error' => 'Database error'], 500);
+        sql_error_log_record($e);
+        coa_forward_prefs_json_response(['ok' => false, 'error' => handler_user_sql_error_message()], 500);
     }
 }
 
@@ -92,8 +92,8 @@ if ($method === 'POST') {
             'items' => $selectedOptions,
         ]);
     } catch (PDOException $e) {
-        error_log('coa_forward_prefs POST: ' . $e->getMessage());
-        coa_forward_prefs_json_response(['ok' => false, 'error' => 'Database error'], 500);
+        sql_error_log_record($e);
+        coa_forward_prefs_json_response(['ok' => false, 'error' => handler_user_sql_error_message()], 500);
     }
 }
 

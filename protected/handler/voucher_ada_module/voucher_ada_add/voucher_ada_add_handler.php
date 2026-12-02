@@ -219,7 +219,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 die();
             }
         } catch (PDOException $e) {
-            echo $e->getMessage();
+            handler_handle_sql_error($e, 'voucher_ada_redirect');
         }
 
         $pdo = null;
@@ -227,7 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         die();
     } catch (PDOException $e) {
-        echo $e->getMessage();
+        handler_handle_sql_error($e, 'voucher_ada_redirect');
     }
 } else {
     require_once __DIR__ . '/../../../../core/components/redirects/redirect_config.inc.php';

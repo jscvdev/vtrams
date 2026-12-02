@@ -193,6 +193,5 @@ try {
         'total_pages' => $totalPages,
     ], JSON_UNESCAPED_UNICODE);
 } catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode(['error' => 'Database error: ' . $e->getMessage()]);
+    handler_sql_error_json($e);
 }

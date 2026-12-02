@@ -777,7 +777,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 die();;
                             }
                         } catch (PDOException $e) {
-                            echo $e;
+                            handler_handle_sql_error($e, 'voucher_receiving_redirect');
                         }
                     }
                 } elseif (isset($_REQUEST['re_transmit_voucher'])) {
@@ -1158,9 +1158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     die();
                 }
             } catch (PDOException $e) {
-                echo "
-                    console.error('Database Error: {$e->getMessage()}');
-                    <script>process_functionAlert('Process Error: {$e->getMessage()}', 'voucher_receiving_redirect')</script>";
+                handler_handle_sql_error($e, 'voucher_receiving_redirect');
             }
 
             $pdo = null;
@@ -1169,7 +1167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['token'] = generateToken();
             die();
         } catch (PDOException $e) {
-            echo "<script>process_functionAlert('Transmit Error: ..!', 'voucher_receiving_redirect')</script>";
+            handler_handle_sql_error($e, 'voucher_receiving_redirect');
         }
     } else {
         // Invalid token

@@ -207,6 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $datetime_encoded
                             );
                         } catch (Throwable $e) {
+                            handler_capture_sql_error($e);
                             error_log('dv_entries sync after edit failed: ' . $e->getMessage());
                         }
                         voucher_log_user_action(
@@ -248,7 +249,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 die();
             }
         } catch (PDOException $e) {
-            echo $e->getMessage();
+            handler_handle_sql_error($e, 'edit_pending_voucher_redirect');
         }
 
         $pdo = null;
@@ -256,7 +257,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         die();
     } catch (PDOException $e) {
-        echo $e->getMessage();
+        handler_handle_sql_error($e, 'edit_pending_voucher_redirect');
     }
 } else {
     require_once __DIR__ . '/../../../core/components/redirects/redirect_config.inc.php';

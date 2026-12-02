@@ -70,6 +70,15 @@ if (class_exists('AccessControl') && AccessControl::hasRole('System Admin')) {
         $header_retract_approval_count = 0;
     }
 }
+
+$header_sql_error_unread = 0;
+$header_sql_error_preview = [];
+$header_can_view_sql_errors = class_exists('AccessControl') && AccessControl::canAccessSqlErrorLogs();
+if ($header_can_view_sql_errors) {
+    require_once __DIR__ . '/../../protected/core/components/helpers/sql_error_log_helper.inc.php';
+    $header_sql_error_unread = sql_error_logs_unread_count($pdo);
+    $header_sql_error_preview = sql_error_logs_fetch($pdo, 8, true);
+}
 $target = explode(",", $_SESSION['logged_user_designation']);
 
 function generateToken()
@@ -178,6 +187,8 @@ $header_text = $pageTitleHelper->getHeaderText();
 </head>
 <div class="overlay" id="header_overlay"></div>
 <?php require '../../protected/core/components/notifications/custom_alert.php'; ?>
+<?php require_once __DIR__ . '/../../protected/core/components/notifications/notification.inc.php'; ?>
+<?php require_once __DIR__ . '/../../protected/core/components/notifications/notification_flash.inc.php'; ?>
 
 <body>
     <?php asset_script('../../protected/js/table_loader.js', __DIR__ . '/../../protected/js/table_loader.js'); ?>
@@ -229,6 +240,90 @@ $header_text = $pageTitleHelper->getHeaderText();
             <div class="sidebar__account">
                 <p id="time"></p>
 
+                <?php if (!empty($header_can_view_sql_errors)): ?>
+                <div class="header-sql-notify" id="headerSqlNotify">
+                    <button type="button" class="header-sql-notify__trigger" id="headerSqlNotifyTrigger" aria-label="SQL error notifications" aria-haspopup="true" aria-expanded="false">
+                        <i class="ri-error-warning-line" aria-hidden="true"></i>
+                        <span class="header-sql-notify__badge<?= $header_sql_error_unread > 0 ? ' is-visible' : '' ?>" id="headerSqlNotifyBadge"><?php echo (int) $header_sql_error_unread; ?></span>
+                    </button>
+                    <div class="header-sql-notify__panel" id="headerSqlNotifyPanel" role="dialog" aria-label="SQL error notifications">
+                        <div class="header-sql-notify__head">
+                            <span>SQL Errors</span>
+                            <span id="headerSqlNotifyCount"><?php echo (int) $header_sql_error_unread; ?> unviewed</span>
+                        </div>
+                        <?php if ($header_sql_error_preview === []): ?>
+                            <div class="header-sql-notify__empty">No unviewed SQL errors.</div>
+                        <?php else: ?>
+                            <?php foreach ($header_sql_error_preview as $sqlLog): ?>
+                                <div class="header-sql-notify__item">
+                                    <div class="header-sql-notify__type"><?php echo htmlspecialchars((string) ($sqlLog['error_type'] ?? 'SQL error'), ENT_QUOTES, 'UTF-8'); ?></div>
+                                    <div class="header-sql-notify__meta">
+                                        <?php echo htmlspecialchars((string) ($sqlLog['user_name'] ?? 'Unknown user'), ENT_QUOTES, 'UTF-8'); ?>
+                                        · <?php echo htmlspecialchars((string) ($sqlLog['handler'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                                        <br><?php echo htmlspecialchars((string) ($sqlLog['triggered_at'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                        <div class="header-sql-notify__foot">
+                            <a href="<?php echo htmlspecialchars(function_exists('get_redirect_url') ? (string) get_redirect_url('sql_error_logs') : '../vouchers/sql_error_logs.php', ENT_QUOTES, 'UTF-8'); ?>">Open SQL error logs</a>
+                        </div>
+                    </div>
+                </div>
+                <script>
+                    (function () {
+                        var trigger = document.getElementById('headerSqlNotifyTrigger');
+                        var panel = document.getElementById('headerSqlNotifyPanel');
+                        var badge = document.getElementById('headerSqlNotifyBadge');
+                        var countEl = document.getElementById('headerSqlNotifyCount');
+                        if (!trigger || !panel) return;
+                        var marked = false;
+                        function closePanel() {
+                            trigger.classList.remove('is-open');
+                            panel.classList.remove('is-open');
+                            trigger.setAttribute('aria-expanded', 'false');
+                        }
+                        function markViewed() {
+                            if (marked) return;
+                            marked = true;
+                            var body = new URLSearchParams();
+                            body.set('action', 'mark_viewed');
+                            body.set('token', <?php echo json_encode((string) ($_SESSION['token'] ?? ''), JSON_UNESCAPED_UNICODE); ?>);
+                            fetch(<?php echo json_encode((function_exists('redirect_base_url') ? redirect_base_url() : '/vtrams') . '/protected/handler/sql_error_logs_module/sql_error_logs_handler.php', JSON_UNESCAPED_SLASHES); ?>, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                                body: body.toString(),
+                                credentials: 'same-origin'
+                            }).then(function (res) { return res.json(); }).then(function (data) {
+                                if (!data || !data.ok) return;
+                                if (badge) {
+                                    badge.textContent = '0';
+                                    badge.classList.remove('is-visible');
+                                }
+                                if (countEl) countEl.textContent = '0 unviewed';
+                            }).catch(function () {});
+                        }
+                        trigger.addEventListener('click', function (e) {
+                            e.stopPropagation();
+                            var open = panel.classList.contains('is-open');
+                            if (open) {
+                                closePanel();
+                                return;
+                            }
+                            trigger.classList.add('is-open');
+                            panel.classList.add('is-open');
+                            trigger.setAttribute('aria-expanded', 'true');
+                            markViewed();
+                        });
+                        document.addEventListener('click', function (e) {
+                            if (!document.getElementById('headerSqlNotify').contains(e.target)) {
+                                closePanel();
+                            }
+                        });
+                    })();
+                </script>
+                <?php endif; ?>
+
                 <div class="header-user-menu">
                     <button type="button" class="header-user-menu__trigger" id="target_select" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
                         <img src="../assets/img/denr.png" alt="" class="header-user-menu__avatar">
@@ -272,6 +367,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                         $can_view_processing = AccessControl::canAccessVoucherProcessingPages();
                         $can_view_returned_liaison = AccessControl::canAccessLiaisonReturnedVouchers();
                         $can_view_retract_approvals = AccessControl::canAccessRetractApprovals();
+                        $can_view_sql_error_logs = AccessControl::canAccessSqlErrorLogs();
 
                         $show_general_section = (
                             $can_view_voucher_overview_pages
@@ -283,6 +379,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                             $can_view_system_utilities
                             || $can_view_designations
                             || $can_view_retract_approvals
+                            || $can_view_sql_error_logs
                         );
                         ?>
 
@@ -370,6 +467,15 @@ $header_text = $pageTitleHelper->getHeaderText();
                                                 <i class="ri-file-reduce-line sidebar__link_incoming" id="vouchers_retract_approvals"></i>
                                                 <span class="sidebar__link-name">Retract Approvals</span>
                                                 <span class="sidebar__link-floating">Retract Approvals</span>
+                                            </a>
+                                        </div>
+                                    <?php endif; ?>
+                                    <?php if ($can_view_sql_error_logs): ?>
+                                        <div class="sidebar-link-container">
+                                            <a href="../vouchers/sql_error_logs.php" class="sidebar__link">
+                                                <i class="ri-bug-line sidebar__link_incoming" id="sql_error_logs_tab"></i>
+                                                <span class="sidebar__link-name">SQL Error Logs</span>
+                                                <span class="sidebar__link-floating">SQL Error Logs</span>
                                             </a>
                                         </div>
                                     <?php endif; ?>
@@ -710,6 +816,16 @@ $header_text = $pageTitleHelper->getHeaderText();
             var style = document.createElement('style');
             var count = <?php echo json_encode($rowCountRetract); ?>;
             var css = '#vouchers_retract_approvals:after { display: inline-block; content: "' + count + '"; }';
+            style.appendChild(document.createTextNode(css));
+            document.head.appendChild(style);
+        </script>
+    <?php } ?>
+
+    <?php if (!empty($header_sql_error_unread)) { ?>
+        <script>
+            var style = document.createElement('style');
+            var count = <?php echo json_encode((int) $header_sql_error_unread); ?>;
+            var css = '#sql_error_logs_tab:after { display: inline-block; content: "' + count + '"; }';
             style.appendChild(document.createTextNode(css));
             document.head.appendChild(style);
         </script>

@@ -567,11 +567,17 @@ $tx = db_transaction(
 
 if (!$tx['ok']) {
 
+    $txError = $tx['error'] ?? null;
+
+    $isSql = $txError instanceof Throwable && handler_is_sql_error($txError);
+
     handler_flush_json_response([
 
         'ok' => false,
 
-        'error' => 'Bulk receive failed: ' . ($tx['error'] ? $tx['error']->getMessage() : 'transaction error'),
+        'error' => $isSql ? handler_user_sql_error_message() : 'Bulk receive failed.',
+
+        'notify_type' => 'error',
 
     ], 500);
 

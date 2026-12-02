@@ -125,6 +125,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             die();
         } catch (Throwable $e) {
+            if (handler_is_sql_error($e)) {
+                handler_handle_sql_error($e, $success_redirect);
+            }
             echo "<script>process_functionAlert('Retract approval failed!', '" . $success_redirect . "')</script>";
             $_SESSION['token'] = generateToken();
             die();

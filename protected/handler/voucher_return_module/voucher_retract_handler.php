@@ -178,7 +178,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             die();
         } catch (Throwable $e) {
-            $_SESSION['error_voucher_return'] = ['database' => $e->getMessage()];
+            if (handler_is_sql_error($e)) {
+                handler_handle_sql_error($e, $success_redirect);
+            }
+            $_SESSION['error_voucher_return'] = ['database' => handler_user_sql_error_message()];
             echo "<script>process_functionAlert('Retract failed!', '" . $success_redirect . "')</script>";
             $_SESSION['token'] = generateToken();
             die();

@@ -62,6 +62,7 @@ function move_to_pending_voucher_no(
             $office_from
         );
     } catch (Throwable $e) {
+        handler_capture_sql_error($e);
         error_log('dv_entries insert failed: ' . $e->getMessage());
     }
 }

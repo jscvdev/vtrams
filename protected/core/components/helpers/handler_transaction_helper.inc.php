@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/sql_error_log_helper.inc.php';
+
 /**
  * ACID transaction helpers for HTTP handlers and maintenance scripts.
  *
@@ -136,6 +138,9 @@ function db_transaction(PDO $pdo, callable $callback, bool $dryRun = false): arr
         pdo_safe_rollback($pdo);
 
         error_log('db_transaction failed: ' . $e->getMessage());
+        if (handler_is_sql_error($e)) {
+            sql_error_log_record($e);
+        }
 
         return [
             'ok' => false,
@@ -298,12 +303,15 @@ function handler_execute_writes(
     $tx = db_transaction($pdo, $writes, $dryRun);
 
     if (!$tx['ok']) {
-        $detail = handler_format_transaction_error($failureMessage, $tx['error'] ?? null);
-        if (!empty($tx['implicit_commit'])) {
-            $detail .= ' Some changes may already be saved because MySQL committed earlier statements. Re-run vouchers_bootstrap_schema before transactions and avoid DDL inside writes.';
-        }
+        $error = $tx['error'] ?? null;
+        $isSql = $error instanceof Throwable && handler_is_sql_error($error);
         $_SESSION['token'] = generateToken();
-        handler_redirect_with_notify($detail, $redirectCode, 'error', 6000);
+        handler_redirect_with_notify(
+            $isSql ? handler_user_sql_error_message() : (trim($failureMessage) !== '' ? $failureMessage : 'Transaction failed.'),
+            $redirectCode,
+            'error',
+            6000
+        );
     }
 
     if ($dryRun) {
@@ -346,9 +354,11 @@ function handler_json_transaction_response(
     $tx = db_transaction($pdo, $writes, $dryRun);
 
     if (!$tx['ok']) {
+        $error = $tx['error'] ?? null;
+        $isSql = $error instanceof Throwable && handler_is_sql_error($error);
         handler_flush_json_response([
             'ok' => false,
-            'error' => handler_format_transaction_error($failureMessage, $tx['error'] ?? null),
+            'error' => $isSql ? handler_user_sql_error_message() : (trim($failureMessage) !== '' ? $failureMessage : 'Transaction failed.'),
             'notify_type' => 'error',
         ], 500);
     }

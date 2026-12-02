@@ -44,8 +44,8 @@ if ($method === 'GET') {
             'days' => processing_calendar_fetch_month($pdo, $year, $month),
         ]);
     } catch (Throwable $e) {
-        error_log('processing_calendar GET: ' . $e->getMessage());
-        processing_calendar_json(['ok' => false, 'error' => 'Server error'], 500);
+        handler_capture_sql_error($e);
+        processing_calendar_json(['ok' => false, 'error' => handler_is_sql_error($e) ? handler_user_sql_error_message() : 'Server error'], 500);
     }
 }
 
@@ -82,8 +82,8 @@ if ($method === 'POST') {
         }
         processing_calendar_json(['ok' => true, 'id' => (int) ($result['id'] ?? 0)]);
     } catch (Throwable $e) {
-        error_log('processing_calendar POST: ' . $e->getMessage());
-        processing_calendar_json(['ok' => false, 'error' => 'Server error'], 500);
+        handler_capture_sql_error($e);
+        processing_calendar_json(['ok' => false, 'error' => handler_is_sql_error($e) ? handler_user_sql_error_message() : 'Server error'], 500);
     }
 }
 

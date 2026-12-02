@@ -355,7 +355,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     die();
                 }
             } catch (PDOException $e) {
-                echo $e->getMessage();
+                handler_handle_sql_error($e, 'redirect_archiving');
             }
 
             $pdo = null;
@@ -364,7 +364,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['token'] = generateToken();
             die();
         } catch (PDOException $e) {
-            echo $e->getMessage();
+            handler_handle_sql_error($e, 'redirect_archiving');
         }
     } else {
         // Invalid token

@@ -26,7 +26,9 @@ function handler_emit_session_errors(string $sessionKey, string $notifyType = 'e
         return false;
     }
 
-    if (stripos($message, 'error:') !== 0) {
+    if (stripos($message, 'sqlstate') !== false || stripos($message, 'integrity constraint') !== false) {
+        $message = handler_user_sql_error_message();
+    } elseif (stripos($message, 'error:') !== 0) {
         $message = 'Error: ' . $message;
     }
 

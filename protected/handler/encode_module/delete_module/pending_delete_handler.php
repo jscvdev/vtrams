@@ -126,12 +126,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 echo "<script>process_functionAlert('Delete Error: Wrong module used!', 'delete_document_err')</script>";
             }
         } catch (PDOException $e) {
-            echo $e->getMessage();
+            handler_handle_sql_error($e, 'delete_pending_process_err');
         }
 
         die();
     } catch (PDOException $e) {
-        echo $e->getMessage();
+        handler_handle_sql_error($e, 'delete_pending_process_err');
     }
 } else {
     require_once __DIR__ . '/../../../../core/components/redirects/redirect_config.inc.php';

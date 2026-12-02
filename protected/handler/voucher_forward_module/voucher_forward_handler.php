@@ -448,13 +448,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                 }
             } catch (PDOException $e) {
-                $redirect_code = 'voucher_pending_forward_redirect';
-                handler_redirect_with_notify(
-                    handler_format_transaction_error('Forward failed.', $e),
-                    $redirect_code,
-                    'error',
-                    8000
-                );
+                handler_handle_sql_error($e, 'voucher_pending_forward_redirect');
             }
 
             $pdo = null;
@@ -463,12 +457,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['token'] = generateToken();
             die();
         } catch (PDOException $e) {
-            handler_redirect_with_notify(
-                handler_format_transaction_error('Forward failed.', $e),
-                'voucher_pending_forward_redirect',
-                'error',
-                8000
-            );
+            handler_handle_sql_error($e, 'voucher_pending_forward_redirect');
         }
     } else {
         handler_redirect_with_notify(

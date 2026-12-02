@@ -112,9 +112,10 @@ try {
         'offices' => $offices
     ]);
 } catch (Throwable $e) {
+    handler_capture_sql_error($e);
     echo json_encode([
         'success' => false,
-        'error' => 'Server error',
+        'error' => handler_is_sql_error($e) ? handler_user_sql_error_message() : 'Server error',
     ]);
 }
 

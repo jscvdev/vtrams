@@ -50,6 +50,7 @@ $GLOBALS['REDIRECT_MAP'] = [
     'voucher_forwarding'               => 'vouchers/voucher_forwarding.php',
     'voucher_status_report'            => 'vouchers/voucher_status_report.php',
     'voucher_retract_approvals'        => 'vouchers/voucher_retract_approvals.php',
+    'sql_error_logs'                   => 'vouchers/sql_error_logs.php',
     'designations'                     => 'vouchers/designations.php',
 
     // Documents (for app using documents/ as in sys or legacy paths)
@@ -119,6 +120,17 @@ $GLOBALS['REDIRECT_CODE_TO_KEY'] = [
     'receiving_redirect'        => 'documents_forwarding',
     'redirect_archiving'        => 'documents_forwarding',
     'edit_routing_document'     => 'documents_routing_slip',
+    'edit_routing_redirect'     => 'documents_routing_slip',
+    'edit_pending_document'     => 'documents_pending',
+    'edit_pending_document_err' => 'documents_pending',
+    'edit_external_document'    => 'documents_routing_slip',
+    'edit_external_document_err'=> 'documents_routing_slip',
+    'edit_reply_document'       => 'documents_pending',
+    'edit_reply_document_err'   => 'documents_pending',
+    'delete_pending_process_err'=> 'documents_pending',
+    'delete_pending_success'    => 'documents_pending',
+    'delete_routing_process_err'=> 'documents_routing_slip',
+    'delete_routing_success'    => 'documents_routing_slip',
     'change_pw_redirect'        => 'documents_document_tracking',
     'clear_input'               => 'documents_pending',
 
@@ -157,6 +169,7 @@ $GLOBALS['REDIRECT_CODE_TO_KEY'] = [
     'voucher_forwarding_return_redirect' => 'voucher_forwarding',
     'voucher_forwarding_return_err_redirect' => 'voucher_forwarding',
     'voucher_retract_approvals_redirect' => 'voucher_retract_approvals',
+    'sql_error_logs_redirect'           => 'sql_error_logs',
     'voucher_sent_err_redirect'  => 'voucher_sent',
     'ada_save_err'              => 'voucher_ada',
 

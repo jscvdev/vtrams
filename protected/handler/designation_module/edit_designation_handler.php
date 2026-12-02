@@ -71,10 +71,7 @@ if ($tx['ok']) {
         ? 'Dry-run OK (rolled back). Designation would be updated.'
         : 'Designation updated successfully.';
 } else {
-    $_SESSION['designation_error'] = handler_format_transaction_error(
-        'Failed to update designation.',
-        $tx['error'] ?? null
-    );
+    $_SESSION['designation_error'] = handler_user_sql_error_message();
 }
 redirect_to('designations');
 exit;

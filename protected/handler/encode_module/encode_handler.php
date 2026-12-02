@@ -339,12 +339,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     die();
                 }
             } catch (PDOException $e) {
-                echo $e->getMessage();
-                die();
+                handler_handle_sql_error($e, 'encode_document_process_redirect');
             }
         } catch (PDOException $e) {
-            echo $e->getMessage();
-            die();
+            handler_handle_sql_error($e, 'encode_document_process_redirect');
         }
 
         // Insert your data processing and saving logic here

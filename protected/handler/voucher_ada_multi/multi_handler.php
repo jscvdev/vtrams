@@ -224,9 +224,5 @@ try {
         'ADA save failed.'
     );
 } catch (PDOException $e) {
-    handler_flush_json_response([
-        'ok' => false,
-        'error' => $e->getMessage(),
-        'notify_type' => 'error',
-    ], 500);
+    handler_sql_error_json($e);
 }

@@ -24,7 +24,8 @@ try {
         error_log('voucher_retract_requests schema: ' . $schemaError->getMessage());
     }
 } catch (PDOException $e) {
-    echo "Connection failed: " . $e->getMessage();
+    require_once __DIR__ . '/core/components/helpers/sql_error_log_helper.inc.php';
+    sql_error_log_record($e, 'protected/dbconnection.inc.php');
     require_once __DIR__ . '/core/components/redirects/redirect_config.inc.php';
     redirect_to_internal('route_404');
 }

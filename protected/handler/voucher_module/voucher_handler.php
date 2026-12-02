@@ -209,15 +209,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     die();
                 }
             } catch (PDOException $e) {
-                echo $e->getMessage();
-                die();
+                handler_handle_sql_error($e, 'voucher_redirect');
             }
 
             $_SESSION['token'] = generateToken();
             die();
         } catch (PDOException $e) {
-            echo $e->getMessage();
-            die();
+            handler_handle_sql_error($e, 'voucher_redirect');
         }
     } else {
         // Invalid token
