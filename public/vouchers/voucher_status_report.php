@@ -1066,7 +1066,7 @@ $statusReportRowMetaLabel = $isDefaultPreview
         const entries = <?php echo $entriesJson ?: '[]'; ?>;
         const initialQuery = <?php echo json_encode(trim($rawSearch), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
         const voucherTypeLabels = <?php echo json_encode($report_voucher_types, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
-        const detailUrl = '../../protected/handler/fetch_handlers/fetch_voucher_status_report_entry.php';
+        const detailUrl = (typeof window.vtramsUrl === 'function' ? window.vtramsUrl('protected/handler/fetch_handlers/fetch_voucher_status_report_entry.php') : '../../protected/handler/fetch_handlers/fetch_voucher_status_report_entry.php');
         const detailCache = Object.create(null);
         const modal = document.getElementById('statusReportModal');
         const overlay = document.getElementById('statusReportOverlay');

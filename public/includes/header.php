@@ -115,7 +115,11 @@ $header_text = $pageTitleHelper->getHeaderText();
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <base href="<?php echo $vtramsPageBaseHref; ?>">
     <script>
-        window.VTRAMS_APP_BASE = <?php echo json_encode(rtrim(redirect_base_url(), '/'), JSON_UNESCAPED_SLASHES); ?>;
+        window.VTRAMS_APP_BASE = <?php echo json_encode(vtrams_app_path(), JSON_UNESCAPED_SLASHES); ?>;
+        window.vtramsUrl = function (path) {
+            var base = String(window.VTRAMS_APP_BASE || '/vtrams').replace(/\/$/, '');
+            return base + '/' + String(path || '').replace(/^\//, '');
+        };
     </script>
     <title><?php echo htmlspecialchars($browser_title, ENT_QUOTES, 'UTF-8'); ?></title>
     <?php if (function_exists('vtrams_csrf_token')): ?>
@@ -664,7 +668,7 @@ $header_text = $pageTitleHelper->getHeaderText();
         $(document).ready(function() {
             function fetchPHPPage() {
                 $.ajax({
-                    url: '', // Replace with your PHP file
+                    url: window.location.pathname + window.location.search,
                     method: 'GET',
                     success: function(response) {},
                     error: function(xhr, status, error) {

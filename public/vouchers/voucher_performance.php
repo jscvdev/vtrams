@@ -680,7 +680,7 @@ $tableFilter = voucher_table_filter_parse();
 <script src="<?= htmlspecialchars(voucher_table_filter_script_url(), ENT_QUOTES, 'UTF-8') ?>"></script>
 <script>
     (function() {
-        const base = '../../protected/handler/fetch_handlers/fetch_performance_data.php';
+        const base = (typeof window.vtramsUrl === 'function' ? window.vtramsUrl('protected/handler/fetch_handlers/fetch_performance_data.php') : '../../protected/handler/fetch_handlers/fetch_performance_data.php');
         let actionChart, dailyChart;
         let tablePage = 1;
         let tableTotalPages = 1;

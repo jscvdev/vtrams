@@ -46,6 +46,26 @@ if (!function_exists('public_page_url')) {
     }
 }
 
+if (!function_exists('vtrams_app_path')) {
+    /**
+     * Web path of the app (e.g. /vtrams), no trailing slash.
+     */
+    function vtrams_app_path(): string
+    {
+        return rtrim((string) (parse_url(redirect_base_url(), PHP_URL_PATH) ?: '/vtrams'), '/');
+    }
+}
+
+if (!function_exists('vtrams_handler_url')) {
+    /**
+     * Absolute-from-root URL under protected/ (e.g. /vtrams/protected/handler/...).
+     */
+    function vtrams_handler_url(string $pathFromProtected): string
+    {
+        return vtrams_app_path() . '/protected/' . ltrim(str_replace('\\', '/', $pathFromProtected), '/');
+    }
+}
+
 if (!function_exists('vtrams_page_base_href')) {
     /**
      * Real public-file URL for &lt;base href&gt; so relative CSS/JS/images
@@ -54,29 +74,41 @@ if (!function_exists('vtrams_page_base_href')) {
      */
     function vtrams_page_base_href(): string
     {
+        $appPath = vtrams_app_path();
         $scriptFile = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_FILENAME'] ?? ''));
-        $publicRoot = str_replace('\\', '/', (string) (realpath(__DIR__ . '/../../../../public') ?: ''));
-        $appPath = (string) (parse_url(redirect_base_url(), PHP_URL_PATH) ?: '/vtrams');
-        $appPath = rtrim($appPath, '/');
+        $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $file = basename($scriptFile !== '' ? $scriptFile : $scriptName);
+        $appRoot = str_replace('\\', '/', (string) (realpath(__DIR__ . '/../../../..') ?: ''));
+        $folders = [
+            '/public/vouchers/',
+            '/public/utilities/',
+            '/public/documents/',
+            '/public/',
+            '/kiosk/',
+        ];
 
-        if ($publicRoot !== '' && $scriptFile !== '' && str_starts_with($scriptFile, $publicRoot)) {
-            $rel = str_replace('\\', '/', substr($scriptFile, strlen($publicRoot)));
-            if ($rel === '' || $rel === '/') {
-                return $appPath . '/public/';
+        foreach ($folders as $folder) {
+            if ($scriptFile !== '' && str_contains($scriptFile, $folder)) {
+                $pos = strpos($scriptFile, $folder);
+                if ($pos !== false) {
+                    return $appPath . substr($scriptFile, $pos);
+                }
             }
-            if ($rel[0] !== '/') {
-                $rel = '/' . $rel;
-            }
-
-            return $appPath . '/public' . $rel;
         }
 
-        $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        if ($file !== '' && $appRoot !== '') {
+            foreach ($folders as $folder) {
+                if (is_file($appRoot . $folder . $file)) {
+                    return $appPath . $folder . $file;
+                }
+            }
+        }
+
         if (preg_match('#^(.*?/public/(?:vouchers|utilities|documents)/[^/]+\.php)$#', $scriptName, $m)) {
             return $m[1];
         }
 
-        return $appPath . '/public/';
+        return $appPath . '/public/vouchers/' . ($file !== '' ? $file : 'voucher.php');
     }
 }
 

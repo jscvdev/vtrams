@@ -13,11 +13,7 @@ require_once __DIR__ . '/checklist_config.php';
 utilities_signatory_ensure_schema($pdo);
 $dashboard_offices = utilities_signatory_fetch_offices($pdo);
 $dashboard_voucher_types = checklist_types_with_labels();
-$scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-$fetch_voucher_data_url = 'dashboard.php?fetch=voucher_tracking&calculation=1';
-if ($scriptName !== '') {
-    $fetch_voucher_data_url = rtrim(dirname($scriptName), '/') . '/dashboard.php?fetch=voucher_tracking&calculation=1';
-}
+$fetch_voucher_data_url = vtrams_app_path() . '/dashboard.php?fetch=voucher_tracking&calculation=1';
 ?>
 <?php require __DIR__ . '/../utilities/partials/list_filter_styles.php'; ?>
 <div class="main main--voucher-dashboard util-premium-page calc-page" id="main">

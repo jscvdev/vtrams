@@ -1524,7 +1524,7 @@ function session_contains_phrase($phrase)
         }
 
         function listUrl(page) {
-            var u = (window.VTRAMS_APP_BASE || '') + '/protected/handler/fetch_handlers/fetch_my_vouchers.php?page=' + encodeURIComponent(String(page))
+            var u = (typeof window.vtramsUrl === 'function' ? window.vtramsUrl('protected/handler/fetch_handlers/fetch_my_vouchers.php') : ((window.VTRAMS_APP_BASE || '') + '/protected/handler/fetch_handlers/fetch_my_vouchers.php')) + '?page=' + encodeURIComponent(String(page))
                 + '&per_page=' + encodeURIComponent(String(perPage));
             if (String(searchQ || '').trim() !== '') {
                 u += '&q=' + encodeURIComponent(searchQ);
@@ -1998,7 +1998,7 @@ function session_contains_phrase($phrase)
     // Forward Voucher: "Confirm" opens the requirements checklist modal (by voucher type).
     (function() {
         const templates = <?php echo json_encode(checklist_get_active_templates(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
-        const COA_PREFS_API = '../../protected/handler/coa_prefs_module/coa_forward_prefs_handler.php';
+        const COA_PREFS_API = (typeof window.vtramsUrl === 'function' ? window.vtramsUrl('protected/handler/coa_prefs_module/coa_forward_prefs_handler.php') : '../../protected/handler/coa_prefs_module/coa_forward_prefs_handler.php');
         const COA_PREFS_TOKEN = <?php echo json_encode((string)($_SESSION['token'] ?? ''), JSON_UNESCAPED_UNICODE); ?>;
         const coaPrefsCache = Object.create(null);
 
@@ -2548,7 +2548,7 @@ function session_contains_phrase($phrase)
 
         function fetchSignatoriesForOffice(office) {
             const cfg = getSigCfg();
-            const url = String(cfg.fetchUrl || '../../protected/handler/fetch_handlers/fetch_dv_signatories.php');
+            const url = String(cfg.fetchUrl || (typeof window.vtramsUrl === 'function' ? window.vtramsUrl('protected/handler/fetch_handlers/fetch_dv_signatories.php') : '../../protected/handler/fetch_handlers/fetch_dv_signatories.php'));
             const targetOffice = String(office || cfg.office || '').trim();
             const requestUrl = targetOffice
                 ? (url + (url.indexOf('?') >= 0 ? '&' : '?') + 'office=' + encodeURIComponent(targetOffice))

@@ -151,16 +151,8 @@ $dashboard_section_timing_blurb = count($dashboard_timing_section_labels) > 1
         . ', and ' . $dashboard_timing_section_labels[array_key_last($dashboard_timing_section_labels)]
     : (string) ($dashboard_timing_section_labels[0] ?? '');
 $dashboard_voucher_types = checklist_types_with_labels();
-// Root-relative URL so fetch works regardless of /public vs /vtrams/public path depth
-$scriptName = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
-$fetch_voucher_data_url = 'dashboard.php?fetch=voucher_tracking';
-if ($scriptName !== '') {
-    $fetch_voucher_data_url = rtrim(dirname($scriptName), '/') . '/dashboard.php?fetch=voucher_tracking';
-}
-$processing_calendar_api_url = '../../protected/handler/processing_calendar_module/processing_calendar_handler.php';
-if ($scriptName !== '') {
-    $processing_calendar_api_url = rtrim(dirname($scriptName), '/') . '/../../protected/handler/processing_calendar_module/processing_calendar_handler.php';
-}
+$fetch_voucher_data_url = vtrams_app_path() . '/dashboard.php?fetch=voucher_tracking';
+$processing_calendar_api_url = vtrams_handler_url('handler/processing_calendar_module/processing_calendar_handler.php');
 $can_edit_processing_calendar = AccessControl::hasRole('System Admin');
 $can_view_tpt_formula = AccessControl::hasRole('System Admin');
 $processing_calendar_csrf = function_exists('vtrams_csrf_token') ? vtrams_csrf_token() : (string) ($_SESSION['token'] ?? '');
