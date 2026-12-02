@@ -1,5 +1,5 @@
 #disable listing
-Options -indexes
+Options -Indexes +FollowSymLinks
 
 # Custom error pages (paths from server document root; change /vtrams if needed).
 ErrorDocument 403 /vtrams/protected/routes/403.php

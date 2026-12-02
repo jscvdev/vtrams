@@ -34,6 +34,49 @@ if (!function_exists('redirect_public_path')) {
     }
 }
 
+if (!function_exists('public_page_url')) {
+    /**
+     * Short public page URL shown in the browser: /vtrams/filename.php
+     */
+    function public_page_url(string $filename): string
+    {
+        $file = basename(str_replace('\\', '/', $filename));
+
+        return rtrim(redirect_base_url(), '/') . '/' . $file;
+    }
+}
+
+if (!function_exists('vtrams_page_base_href')) {
+    /**
+     * Real public-folder URL for &lt;base href&gt; so relative CSS/JS/images
+     * still resolve when the address bar uses a short /vtrams/page.php URL.
+     */
+    function vtrams_page_base_href(): string
+    {
+        $scriptFile = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+        $publicRoot = str_replace('\\', '/', (string) (realpath(__DIR__ . '/../../../../public') ?: ''));
+        $appPath = (string) (parse_url(redirect_base_url(), PHP_URL_PATH) ?: '/vtrams');
+        $appPath = rtrim($appPath, '/');
+
+        if ($publicRoot !== '' && $scriptFile !== '' && str_starts_with($scriptFile, $publicRoot)) {
+            $rel = substr($scriptFile, strlen($publicRoot));
+            $dir = str_replace('\\', '/', dirname($rel));
+            if ($dir === '/' || $dir === '.') {
+                return $appPath . '/public/';
+            }
+
+            return $appPath . '/public' . $dir . '/';
+        }
+
+        $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        if (preg_match('#^(.*?/public/(?:vouchers|utilities|documents)/)#', $scriptName, $m)) {
+            return $m[1];
+        }
+
+        return $appPath . '/public/';
+    }
+}
+
 /**
  * Redirect keys => path relative to public folder (e.g. vouchers/devtool.php, documents/pending.php)
  * Used for both PHP header Location and JS redirect map.
@@ -200,9 +243,7 @@ function get_redirect_url($key)
     if (!isset($map[$key]) || $map[$key] === null) {
         return null;
     }
-    $base = redirect_base_url();
-    $public = redirect_public_path();
-    return $base . '/' . $public . '/' . $map[$key];
+    return public_page_url($map[$key]);
 }
 
 /**

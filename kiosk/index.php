@@ -62,7 +62,7 @@ $kiosk_ordinal = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'
                         <th>Tracking Status</th>
                         <th>Action</th>
                         <th>Last action</th>
-                        <th>Paid on</th>
+                        <th>Confirmed paid on</th>
                         <th class="kiosk-col-select">Select</th>
                     </tr>
                 </thead>
@@ -260,7 +260,7 @@ $kiosk_ordinal = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'
                 '<td data-label="Tracking Status">' + escapeHtml(trackingStatus) + '</td>' +
                 '<td data-label="Action">' + escapeHtml(voucherStatus) + '</td>' +
                 '<td data-label="Last action">' + datetimeAction + '</td>' +
-                '<td data-label="Paid on">' + datetimePaid + '</td>' +
+                '<td data-label="Confirmed paid on">' + datetimePaid + '</td>' +
                 selectCell +
                 '</tr>';
         }
@@ -299,7 +299,7 @@ $kiosk_ordinal = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'
 
             resultsContainer.innerHTML = '<tr><td colspan="' + COL_COUNT + '" class="kiosk-table-msg">Searching…</td></tr>';
 
-            fetch('search.php', {
+            fetch(<?php echo json_encode(public_page_url('search.php'), JSON_UNESCAPED_SLASHES); ?>, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded'

@@ -1,5 +1,5 @@
 #disable listing
-Options -indexes
+Options -Indexes +FollowSymLinks
 
 # Custom error pages for directory browsing and missing paths.
 # Paths are from the server document root (htdocs). Change /vtrams if the app base differs.
@@ -8,6 +8,53 @@ ErrorDocument 404 /vtrams/protected/routes/404.php
 
 #set default page
 DirectoryIndex public/documents/index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /vtrams/
+
+    # Show /vtrams/page.php instead of /vtrams/public/{vouchers|utilities|documents}/page.php
+    RewriteCond %{THE_REQUEST} \s/+vtrams/public/(?:vouchers|utilities|documents)/([A-Za-z0-9_.-]+\.php)(?:[?\s]|$) [NC]
+    RewriteRule ^public/(?:vouchers|utilities|documents)/([A-Za-z0-9_.-]+\.php)$ /vtrams/$1 [R=302,L,QSA]
+
+    RewriteCond %{THE_REQUEST} \s/+vtrams/public/([A-Za-z0-9_.-]+\.php)(?:[?\s]|$) [NC]
+    RewriteRule ^public/([A-Za-z0-9_.-]+\.php)$ /vtrams/$1 [R=302,L,QSA]
+
+    # Kiosk: /vtrams/kiosk.php instead of /vtrams/kiosk/ or /vtrams/kiosk/index.php
+    RewriteCond %{THE_REQUEST} \s/+vtrams/kiosk/index\.php [NC]
+    RewriteRule ^kiosk/index\.php$ /vtrams/kiosk.php [R=302,L,QSA]
+
+    RewriteCond %{THE_REQUEST} \s/+vtrams/kiosk/?[?\s] [NC]
+    RewriteRule ^kiosk/?$ /vtrams/kiosk.php [R=302,L,QSA]
+
+    RewriteRule ^kiosk\.php$ kiosk/index.php [L,QSA]
+
+    # Map short URLs back to the real public page (first existing file wins).
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/vtrams/public/vouchers/$1 -f
+    RewriteRule ^([A-Za-z0-9_.-]+\.php)$ public/vouchers/$1 [L,QSA]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/vtrams/public/utilities/$1 -f
+    RewriteRule ^([A-Za-z0-9_.-]+\.php)$ public/utilities/$1 [L,QSA]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/vtrams/public/documents/$1 -f
+    RewriteRule ^([A-Za-z0-9_.-]+\.php)$ public/documents/$1 [L,QSA]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/vtrams/public/$1 -f
+    RewriteRule ^([A-Za-z0-9_.-]+\.php)$ public/$1 [L,QSA]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/vtrams/kiosk/$1 -f
+    RewriteRule ^([A-Za-z0-9_.-]+\.php)$ kiosk/$1 [L,QSA]
+</IfModule>
 
 #white listing
 

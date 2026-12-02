@@ -121,6 +121,7 @@ $header_text = $pageTitleHelper->getHeaderText();
         // and at the domain root (e.g. /).
         $script = $_SERVER['SCRIPT_NAME'] ?? '/public/documents/index.php';
         $appBase = preg_replace('#/public/documents/index\.php$#', '', $script);
+        $appBase = preg_replace('#/index\.php$#', '', $appBase);
         $appBase = rtrim($appBase, '/');
         ?>
 
@@ -162,7 +163,7 @@ $header_text = $pageTitleHelper->getHeaderText();
 
                 if (resp.status === "success") {
                     showNotify(resp.message || 'Login successful', 'success', 2500);
-                    setTimeout(() => window.location.href = `${APP_BASE}/public/vouchers/voucher.php`, 800);
+                    setTimeout(() => window.location.href = <?= json_encode(get_redirect_url('voucher') ?: '/vtrams/voucher.php', JSON_UNESCAPED_SLASHES) ?>, 800);
                 } else {
                     showNotify(resp.message || 'Login failed', 'error', 2500);
                 }

@@ -5,6 +5,10 @@ header('Content-type: text/html; charset=utf-8');
 require_once __DIR__ . '/../protected/dbconnection.inc.php';
 require_once __DIR__ . '/../protected/page_title_helper.inc.php';
 require_once __DIR__ . '/../protected/core/components/helpers/asset_version_helper.inc.php';
+require_once __DIR__ . '/../protected/core/components/redirects/redirect_config.inc.php';
+
+$kioskPageBaseHref = htmlspecialchars(rtrim(redirect_base_url(), '/') . '/kiosk/', ENT_QUOTES, 'UTF-8');
+$kioskHomeUrl = htmlspecialchars(public_page_url('kiosk.php'), ENT_QUOTES, 'UTF-8');
 
 /** @var PageTitleHelper $pageTitleHelper */
 $pageTitleHelper = new PageTitleHelper($pdo);
@@ -22,6 +26,7 @@ $kioskStylesDir = __DIR__ . '/../public/styles/css';
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <base href="<?php echo $kioskPageBaseHref; ?>">
     <title><?php echo htmlspecialchars($browser_title, ENT_QUOTES, 'UTF-8'); ?></title>
     <?php
     asset_base_stylesheets('../public/styles/css/', $kioskStylesDir);
@@ -77,7 +82,7 @@ $kioskStylesDir = __DIR__ . '/../public/styles/css';
                     <i class="ri-menu-2-line"></i>
                 </div>
                 <div class="header-logo__container">
-                    <a href="#" class="header__logo">
+                    <a href="<?php echo $kioskHomeUrl; ?>" class="header__logo">
                         <img src="../public/assets/img/vtlogo2.png" alt="">
                     </a>
                     <p><?php echo htmlspecialchars($header_text, ENT_QUOTES, 'UTF-8'); ?></p>

@@ -10,6 +10,12 @@ require '../../protected/core/components/security/user_check.php';
 require '../../protected/handler/change_password_module/change_password_errhandler.inc.php';
 require_once '../../protected/page_title_helper.inc.php';
 require_once __DIR__ . '/../../protected/core/components/helpers/asset_version_helper.inc.php';
+require_once __DIR__ . '/../../protected/core/components/redirects/redirect_config.inc.php';
+
+$vtramsPageHref = static function (string $file): string {
+    return htmlspecialchars(public_page_url($file), ENT_QUOTES, 'UTF-8');
+};
+$vtramsPageBaseHref = htmlspecialchars(vtrams_page_base_href(), ENT_QUOTES, 'UTF-8');
 
 $vtramsStylesDir = __DIR__ . '/../styles/css';
 $vtramsStylesHref = '/vtrams/public/styles/css/';
@@ -107,6 +113,7 @@ $header_text = $pageTitleHelper->getHeaderText();
     <meta name="viewport"
         content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <base href="<?php echo $vtramsPageBaseHref; ?>">
     <title><?php echo htmlspecialchars($browser_title, ENT_QUOTES, 'UTF-8'); ?></title>
     <?php if (function_exists('vtrams_csrf_token')): ?>
     <meta name="csrf-token" content="<?php echo htmlspecialchars(vtrams_csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
@@ -114,11 +121,13 @@ $header_text = $pageTitleHelper->getHeaderText();
     <?php
     $file_name = basename(htmlspecialchars($_SERVER['PHP_SELF']));
     $file_path = htmlspecialchars($_SERVER['PHP_SELF']);
+    $scriptFile = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_FILENAME'] ?? ''));
 
     // Check if the current file is in a section that uses base layout styles
     if (
         strpos($file_path, '/vouchers/') !== false || strpos($file_path, '\\vouchers\\') !== false ||
-        strpos($file_path, '/utilities/') !== false || strpos($file_path, '\\utilities\\') !== false
+        strpos($file_path, '/utilities/') !== false || strpos($file_path, '\\utilities\\') !== false ||
+        strpos($scriptFile, '/public/vouchers/') !== false || strpos($scriptFile, '/public/utilities/') !== false
     ) {
         asset_base_stylesheets($vtramsStylesHref, $vtramsStylesDir);
         asset_stylesheet($vtramsStylesHref . 'modern_filter_card.css', $vtramsStylesDir . '/modern_filter_card.css');
@@ -266,7 +275,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                             <?php endforeach; ?>
                         <?php endif; ?>
                         <div class="header-sql-notify__foot">
-                            <a href="<?php echo htmlspecialchars(function_exists('get_redirect_url') ? (string) get_redirect_url('sql_error_logs') : '../vouchers/sql_error_logs.php', ENT_QUOTES, 'UTF-8'); ?>">Open SQL error logs</a>
+                            <a href="<?php echo $vtramsPageHref('sql_error_logs.php'); ?>">Open SQL error logs</a>
                         </div>
                     </div>
                 </div>
@@ -343,7 +352,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                             xhr.send(null);
                             xhr.onload = function() {
                                 if (xhr.status === 200 && param === "vouchers") {
-                                    window.location.href = '../vouchers/voucher.php';
+                                    window.location.href = <?php echo json_encode(public_page_url('voucher.php'), JSON_UNESCAPED_SLASHES); ?>;
                                 }
                             };
                         }
@@ -390,7 +399,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                 </h3>
                                 <div class='sidebar__list'>
                                     <div class="sidebar-link-container">
-                                        <a href='../vouchers/devtool.php' class='sidebar__link'>
+                                        <a href="<?php echo $vtramsPageHref('devtool.php'); ?>" class='sidebar__link'>
                                             <i class='ri-team-line'></i>
                                             <span class='sidebar__link-name'>Users</span>
                                             <span class='sidebar__link-floating'>Users</span>
@@ -408,35 +417,35 @@ $header_text = $pageTitleHelper->getHeaderText();
                                 <div class="sidebar__list">
                                     <?php if ($can_view_system_utilities): ?>
                                         <div class="sidebar-link-container">
-                                            <a href="../utilities/utilities.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('utilities.php'); ?>" class="sidebar__link">
                                                 <i class="ri-file-user-line"></i>
                                                 <span class="sidebar__link-name">Signatories</span>
                                                 <span class="sidebar__link-floating">Signatories</span>
                                             </a>
                                         </div>
                                         <div class="sidebar-link-container">
-                                            <a href="../utilities/types.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('types.php'); ?>" class="sidebar__link">
                                                 <i class="ri-stack-line"></i>
                                                 <span class="sidebar__link-name">Types</span>
                                                 <span class="sidebar__link-floating">Types</span>
                                             </a>
                                         </div>
                                         <div class="sidebar-link-container">
-                                            <a href="../utilities/checklist.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('checklist.php'); ?>" class="sidebar__link">
                                                 <i class="ri-checkbox-multiple-line"></i>
                                                 <span class="sidebar__link-name">Checklist</span>
                                                 <span class="sidebar__link-floating">Checklist</span>
                                             </a>
                                         </div>
                                         <div class="sidebar-link-container">
-                                            <a href="../utilities/routing.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('routing.php'); ?>" class="sidebar__link">
                                                 <i class="ri-route-line"></i>
                                                 <span class="sidebar__link-name">Routing</span>
                                                 <span class="sidebar__link-floating">Routing</span>
                                             </a>
                                         </div>
                                         <div class="sidebar-link-container">
-                                            <a href="../utilities/uacs.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('uacs.php'); ?>" class="sidebar__link">
                                                 <i class="ri-book-2-line"></i>
                                                 <span class="sidebar__link-name">UACS Codes</span>
                                                 <span class="sidebar__link-floating">UACS Codes</span>
@@ -445,7 +454,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                     <?php endif; ?>
                                     <?php if ($can_view_designations): ?>
                                         <div class="sidebar-link-container">
-                                            <a href="../vouchers/designations.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('designations.php'); ?>" class="sidebar__link">
                                                 <i class="ri-briefcase-line"></i>
                                                 <span class="sidebar__link-name">Designations</span>
                                                 <span class="sidebar__link-floating">Designations</span>
@@ -454,7 +463,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                     <?php endif; ?>
                                     <?php if ($can_view_system_utilities): ?>
                                         <div class="sidebar-link-container">
-                                            <a href="../vouchers/settings.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('settings.php'); ?>" class="sidebar__link">
                                                 <i class="ri-settings-3-line"></i>
                                                 <span class="sidebar__link-name">Settings</span>
                                                 <span class="sidebar__link-floating">Settings</span>
@@ -463,7 +472,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                     <?php endif; ?>
                                     <?php if ($can_view_retract_approvals): ?>
                                         <div class="sidebar-link-container">
-                                            <a href="../vouchers/voucher_retract_approvals.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('voucher_retract_approvals.php'); ?>" class="sidebar__link">
                                                 <i class="ri-file-reduce-line sidebar__link_incoming" id="vouchers_retract_approvals"></i>
                                                 <span class="sidebar__link-name">Retract Approvals</span>
                                                 <span class="sidebar__link-floating">Retract Approvals</span>
@@ -472,7 +481,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                     <?php endif; ?>
                                     <?php if ($can_view_sql_error_logs): ?>
                                         <div class="sidebar-link-container">
-                                            <a href="../vouchers/sql_error_logs.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('sql_error_logs.php'); ?>" class="sidebar__link">
                                                 <i class="ri-bug-line sidebar__link_incoming" id="sql_error_logs_tab"></i>
                                                 <span class="sidebar__link-name">SQL Error Logs</span>
                                                 <span class="sidebar__link-floating">SQL Error Logs</span>
@@ -490,7 +499,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                             <div class="sidebar__list">
                                 <?php if ($can_view_dashboard): ?>
                                     <div class="sidebar-link-container">
-                                        <a href="../vouchers/dashboard.php" class="sidebar__link" id="button1">
+                                        <a href="<?php echo $vtramsPageHref('dashboard.php'); ?>" class="sidebar__link" id="button1">
                                             <i class="ri-dashboard-3-line"></i>
                                             <span class="sidebar__link-name">Dashboard</span>
                                             <span class="sidebar__link-floating">Dashboard</span>
@@ -499,7 +508,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                 <?php endif; ?>
                                 <?php if ($can_view_system_utilities): ?>
                                     <div class="sidebar-link-container">
-                                        <a href="../vouchers/dashboard_calculation_breakdown.php" class="sidebar__link">
+                                        <a href="<?php echo $vtramsPageHref('dashboard_calculation_breakdown.php'); ?>" class="sidebar__link">
                                             <i class="ri-calculator-line"></i>
                                             <span class="sidebar__link-name">Calculation Breakdown</span>
                                             <span class="sidebar__link-floating">Calculation Breakdown</span>
@@ -508,7 +517,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                 <?php endif; ?>
                                 <?php if ($can_view_dashboard): ?>
                                     <div class="sidebar-link-container new_label_tab">
-                                        <a href="../vouchers/voucher_status_report.php" class="sidebar__link">
+                                        <a href="<?php echo $vtramsPageHref('voucher_status_report.php'); ?>" class="sidebar__link">
                                             <i class="ri-file-chart-line"></i>
                                             <span class="sidebar__link-name">Status Report</span>
                                             <span class="sidebar__link-floating">Status Report</span>
@@ -517,14 +526,14 @@ $header_text = $pageTitleHelper->getHeaderText();
                                 <?php endif; ?>
                                 <?php if ($can_view_voucher_overview_pages): ?>
                                     <div class="sidebar-link-container">
-                                        <a href="../vouchers/voucher_status.php" class="sidebar__link" id="button1">
+                                        <a href="<?php echo $vtramsPageHref('voucher_status.php'); ?>" class="sidebar__link" id="button1">
                                             <i class="ri-pulse-line"></i>
                                             <span class="sidebar__link-name">Status</span>
                                             <span class="sidebar__link-floating">Status</span>
                                         </a>
                                     </div>
                                     <div class="sidebar-link-container">
-                                        <a href="../vouchers/voucher_system_logs.php" class="sidebar__link">
+                                        <a href="<?php echo $vtramsPageHref('voucher_system_logs.php'); ?>" class="sidebar__link">
                                             <i class="ri-map-pin-time-line"></i>
                                             <span class="sidebar__link-name">Tracking</span>
                                             <span class="sidebar__link-floating">Tracking</span>
@@ -534,7 +543,7 @@ $header_text = $pageTitleHelper->getHeaderText();
 
                                 <?php if ($can_view_performance): ?>
                                     <div class="sidebar-link-container">
-                                        <a href="../vouchers/voucher_performance.php" class="sidebar__link">
+                                        <a href="<?php echo $vtramsPageHref('voucher_performance.php'); ?>" class="sidebar__link">
                                             <i class="ri-speed-up-line"></i>
                                             <span class="sidebar__link-name">Performance</span>
                                             <span class="sidebar__link-floating">Performance</span>
@@ -550,14 +559,14 @@ $header_text = $pageTitleHelper->getHeaderText();
                             </h3>
                             <div class='sidebar__list'>
                                 <div class="sidebar-link-container">
-                                    <a href='../vouchers/voucher.php' class='sidebar__link'>
+                                    <a href="<?php echo $vtramsPageHref('voucher.php'); ?>" class='sidebar__link'>
                                         <i class='ri-file-add-line sidebar__link_incoming' id='vouchers_pending'></i>
                                         <span class='sidebar__link-name'>Voucher</span>
                                         <span class='sidebar__link-floating'>Voucher</span>
                                     </a>
                                 </div>
                                 <div class="sidebar-link-container">
-                                    <a href='../vouchers/voucher_encoded.php' class='sidebar__link'>
+                                    <a href="<?php echo $vtramsPageHref('voucher_encoded.php'); ?>" class='sidebar__link'>
                                         <i class='ri-file-check-line sidebar__link_incoming'></i>
                                         <span class='sidebar__link-name'>Encoded</span>
                                         <span class='sidebar__link-floating'>Encoded</span>
@@ -566,14 +575,14 @@ $header_text = $pageTitleHelper->getHeaderText();
                                 <?php if (AccessControl::canAccessVoucherWorkflowPages()) : ?>
                                     <?php if ($can_view_processing) : ?>
                                         <div class="sidebar-link-container">
-                                            <a href='../vouchers/voucher_incoming.php' class='sidebar__link'>
+                                            <a href="<?php echo $vtramsPageHref('voucher_incoming.php'); ?>" class='sidebar__link'>
                                                 <i class='ri-inbox-archive-line sidebar__link_incoming' id='vouchers_incoming'></i>
                                                 <span class='sidebar__link-name'>Incoming</span>
                                                 <span class='sidebar__link-floating'>Incoming</span>
                                             </a>
                                         </div>
                                         <div class="sidebar-link-container">
-                                            <a href='../vouchers/voucher_forwarding.php' class='sidebar__link' id='button1'>
+                                            <a href="<?php echo $vtramsPageHref('voucher_forwarding.php'); ?>" class='sidebar__link' id='button1'>
                                                 <i class='ri-loop-left-line sidebar__link_incoming' id='vouchers_forwarding'></i>
                                                 <span class='sidebar__link-name'>Processing</span>
                                                 <span class='sidebar__link-floating'>Processing</span>
@@ -581,7 +590,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                         </div>
                                     <?php endif; ?>
                                     <div class="sidebar-link-container">
-                                        <a href='../vouchers/voucher_sent.php' class='sidebar__link'>
+                                        <a href="<?php echo $vtramsPageHref('voucher_sent.php'); ?>" class='sidebar__link'>
                                             <i class='ri-send-plane-2-line sidebar__link_incoming' id='vouchers_sent'></i>
                                             <span class='sidebar__link-name'>Forwarded</span>
                                             <span class='sidebar__link-floating'>Forwarded</span>
@@ -589,7 +598,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                     </div>
                                     <?php if (AccessControl::canAccessVoucherArchives()) : ?>
                                         <div class="sidebar-link-container">
-                                            <a href="../vouchers/voucher_archives.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('voucher_archives.php'); ?>" class="sidebar__link">
                                                 <i class="ri-archive-line"></i>
                                                 <span class="sidebar__link-name">Processed</span>
                                                 <span class="sidebar__link-floating">Processed</span>
@@ -598,7 +607,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                     <?php endif ?>
                                     <?php if ($can_view_returned_liaison) : ?>
                                         <div class="sidebar-link-container">
-                                            <a href="../vouchers/voucher_returned_liaison.php" class="sidebar__link">
+                                            <a href="<?php echo $vtramsPageHref('voucher_returned_liaison.php'); ?>" class="sidebar__link">
                                                 <i class="ri-arrow-go-back-line"></i>
                                                 <span class="sidebar__link-name">Returned Vouchers</span>
                                                 <span class="sidebar__link-floating">Returned Vouchers</span>
@@ -617,7 +626,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                 <div class="sidebar__list">
                     <?php if ($can_view_system_utilities): ?>
                         <div class="sidebar-link-container">
-                            <a href='../vouchers/auditing.php' class='sidebar__link'>
+                            <a href="<?php echo $vtramsPageHref('auditing.php'); ?>" class='sidebar__link'>
                                 <i class='ri-file-shield-2-line'></i>
                                 <span class='sidebar__link-name'>Auditing</span>
                                 <span class='sidebar__link-floating'>Auditing</span>
