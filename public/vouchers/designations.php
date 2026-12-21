@@ -83,26 +83,10 @@ try {
     .hidden-on-add {
         display: none;
     }
-
-    #designationsFilterForm {
-        display: flex;
-        align-items: center;
-        flex-wrap: nowrap;
-        width: 100%;
-        gap: 10px;
-    }
-
-    #designationsFilterForm .filter-chips {
-        flex: 0 0 auto;
-    }
-
-    #designationsFilterForm .filter-search {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
 </style>
 <?php require __DIR__ . '/../utilities/partials/list_filter_styles.php'; ?>
-<div class="main main--voucher-dashboard util-premium-page des-page" id="main">
+<?php require __DIR__ . '/partials/directory_table.php'; ?>
+<div class="main main--voucher-dashboard util-premium-page des-page dir-page" id="main">
     <header class="voucher-dashboard-header">
         <div class="voucher-dashboard-header__text">
             <h1 class="voucher-dashboard-title">Designations</h1>
@@ -114,23 +98,18 @@ try {
             </button>
         </div>
     </header>
-    <div class="voucher-card voucher-card--filter">
-        <div class="filter-toolbar">
-            <div class="filter-left">
-                <form method="GET" action="" id="designationsFilterForm" class="filter-toolbar-form" data-prevent-submit>
-                    <div class="filter-chips" aria-label="Filter tools">
-                        <a class="filter-icon-btn" href="designations.php" aria-label="Home">
-                        </a>
-                        <button type="button" class="filter-icon-btn" aria-label="Copy">
-                        </button>
-                    </div>
-                    <div class="filter-search">
-                        <input type="text" id="filterInput" name="q" value="<?php echo htmlspecialchars($rawQ, ENT_QUOTES, 'UTF-8'); ?>" placeholder="search" autocomplete="off">
-                    </div>
-                </form>
+    <form method="GET" action="" id="designationsFilterForm" class="dir-filter-grid" data-prevent-submit>
+        <div class="dir-field dir-field--search">
+            <label for="filterInput">Search</label>
+            <div class="dir-search">
+                <i class="ri-search-line" aria-hidden="true"></i>
+                <input type="text" id="filterInput" name="q" value="<?php echo htmlspecialchars($rawQ, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search designation or UDC" autocomplete="off">
             </div>
         </div>
-    </div>
+        <?php if (trim($rawQ) !== ''): ?>
+            <a class="dir-clear" href="designations.php">Clear</a>
+        <?php endif; ?>
+    </form>
 
     <div class="popup-form voucher-premium-modal popup-form--compact" id="popupForm2">
         <div class="popupForm-box__container">
@@ -186,110 +165,91 @@ try {
     </div>
 
     <div class="overlay voucher-premium-overlay" id="overlay"></div>
-    <div class="voucher-card voucher-card--table">
-        <h2 class="voucher-card-title">
-            <span class="voucher-card-title__label">
-                <i class="ri-user-settings-line ri-icon"></i>
-                Designation Summary
-            </span>
-        </h2>
-        <div class="content-wrapper content-wrapper--flush">
-            <table class="table content_table content_table--dashboard" id="my-Table">
+    <?php $designationCols = $has_extra_columns ? 7 : 5; ?>
+    <div class="voucher-card voucher-card--table dir-table-card">
+        <div class="content-wrapper content-wrapper--flush dir-table-scroll">
+            <table class="table dir-table" id="my-Table">
                 <thead>
                     <tr>
-                        <th>ID</th>
                         <th>Designation</th>
                         <th>Designated UDC</th>
-                        <?php if ($has_extra_columns) : ?><th>Designated Office</th><?php endif; ?>
+                        <?php if ($has_extra_columns) : ?><th>Office</th><?php endif; ?>
                         <th>Current</th>
                         <th>Max</th>
                         <?php if ($has_extra_columns) : ?><th>Visibility</th><?php endif; ?>
-                        <th>Edit</th>
-                        <th>Delete</th>
+                        <th class="dir-col-actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php while ($row = $fetch_designation_limit->fetch(PDO::FETCH_ASSOC)) : ?>
+                    <?php
+                    $hasDesignationRows = false;
+                    while ($row = $fetch_designation_limit->fetch(PDO::FETCH_ASSOC)) :
+                        $hasDesignationRows = true;
+                        $designationName = trim((string) ($row['designation'] ?? ''));
+                        $udcRaw = trim((string) ($row['designated_udc'] ?? ''));
+                        $udcParts = $udcRaw === '' ? [] : array_map('trim', explode(',', $udcRaw));
+                        $officeRaw = trim((string) ($row['designated_office'] ?? ''));
+                        $officeShort = $officeRaw;
+                        if (strlen($officeRaw) > 50) {
+                            $officeShort = substr($officeRaw, 0, 50) . '...';
+                        }
+                        $currentCount = (string) ($row['current_designated'] ?? '');
+                        $maxCount = (string) ($row['max_designated'] ?? '');
+                        $visibilityRaw = (string) ($row['visibility'] ?? '1');
+                        $isVisible = $visibilityRaw === '' || $visibilityRaw === '1';
+                    ?>
                         <tr>
-                            <td data-label="id"><?php echo htmlspecialchars($row['id']); ?></td>
-                            <td data-label="designation"><?php echo htmlspecialchars($row['designation'] ?? ''); ?></td>
-                            <td data-label="designated_udc"><?php echo htmlspecialchars($row['designated_udc'] ?? ''); ?></td>
+                            <td>
+                                <div class="dir-person">
+                                    <span class="dir-avatar" style="<?php echo dir_avatar_style($designationName); ?>"><?php echo dir_h(dir_initials($designationName)); ?></span>
+                                    <span class="dir-person__text">
+                                        <span class="dir-person__name"><?php echo $designationName !== '' ? dir_h($designationName) : 'Untitled'; ?></span>
+                                    </span>
+                                </div>
+                                <span class="dir-hidden" data-label="id"><?php echo dir_h($row['id'] ?? ''); ?></span>
+                                <span class="dir-hidden" data-label="designation"><?php echo dir_h($designationName); ?></span>
+                                <span class="dir-hidden" data-label="designated_udc"><?php echo dir_h($udcRaw); ?></span>
+                                <span class="dir-hidden" data-label="current_designated"><?php echo dir_h($currentCount); ?></span>
+                                <span class="dir-hidden" data-label="max_designated"><?php echo dir_h($maxCount); ?></span>
+                                <span class="dir-hidden" data-label="designated_office_raw"><?php echo dir_h($officeRaw); ?></span>
+                                <span class="dir-hidden" data-label="visibility_raw"><?php echo dir_h($visibilityRaw === '' ? '1' : $visibilityRaw); ?></span>
+                            </td>
+                            <td><?php echo dir_pills($udcParts); ?></td>
                             <?php if ($has_extra_columns) : ?>
-                                <td data-label="designated_office"><?php echo htmlspecialchars(substr($row['designated_office'] ?? '', 0, 50)); ?><?php echo (isset($row['designated_office']) && strlen($row['designated_office']) > 50) ? '...' : ''; ?></td>
+                                <td title="<?php echo dir_h($officeRaw); ?>"><?php echo dir_text($officeShort); ?></td>
                             <?php endif; ?>
-                            <td data-label="current_designated"><?php echo htmlspecialchars($row['current_designated'] ?? ''); ?></td>
-                            <td data-label="max_designated"><?php echo htmlspecialchars($row['max_designated'] ?? ''); ?></td>
+                            <td class="dir-mono"><?php echo dir_text($currentCount); ?></td>
+                            <td class="dir-mono"><?php echo dir_text($maxCount); ?></td>
                             <?php if ($has_extra_columns) : ?>
-                                <td data-label="visibility"><?php echo htmlspecialchars($row['visibility'] ?? ''); ?></td>
+                                <td>
+                                    <span class="dir-status <?php echo $isVisible ? 'dir-status--active' : 'dir-status--muted'; ?>">
+                                        <?php echo $isVisible ? 'Visible' : 'Hidden'; ?>
+                                    </span>
+                                </td>
                             <?php endif; ?>
-                            <td data-label="designated_office_raw" class="hidden"><?php echo htmlspecialchars($row['designated_office'] ?? ''); ?></td>
-                            <td data-label="visibility_raw" class="hidden"><?php echo htmlspecialchars($row['visibility'] ?? '1'); ?></td>
-                            <td data-label=""><button class="btn-target btn success popupForm-edit_user" type="button" id="btn_edit_designation">Edit</button></td>
-                            <td data-label="Delete">
-                                <a data-confirm-nav="Are you sure you want to delete this designation?"
-                                    href="../../protected/handler/designation_module/delete_designation_handler.inc.php?deleteid=<?php echo (int)$row['id']; ?>"
-                                    class="btn danger">Delete</a>
+                            <td class="dir-col-actions">
+                                <div class="dir-actions">
+                                    <button class="dir-action btn-target popupForm-edit_user" type="button" id="btn_edit_designation" title="Edit" aria-label="Edit designation">
+                                        <i class="ri-pencil-line" aria-hidden="true"></i>
+                                    </button>
+                                    <a data-confirm-nav="Are you sure you want to delete this designation?"
+                                        href="../../protected/handler/designation_module/delete_designation_handler.inc.php?deleteid=<?php echo (int) $row['id']; ?>"
+                                        class="dir-action dir-action--danger" title="Delete" aria-label="Delete designation">
+                                        <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     <?php endwhile; ?>
+                    <?php if (!$hasDesignationRows): ?>
+                        <tr class="dir-empty">
+                            <td colspan="<?php echo (int) $designationCols; ?>">No designations to display</td>
+                        </tr>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
-
-        <div class="voucher-pagination-footer">
-            <div class="pagination">
-                <?php
-                $startEntry = $displayTotal > 0 ? (($currentPage - 1) * $rowsPerPage) + 1 : 0;
-                $endEntry = $displayTotal > 0 ? min($currentPage * $rowsPerPage, $displayTotal) : 0;
-                ?>
-                <div class="pagination_container pagination_container--modern">
-                    <div class="pagination_navigation pagination_navigation--modern">
-                        <?php if ($currentPage > 1): ?>
-                            <a class="pagination_btn_modern" href="?page=<?php echo ($currentPage - 1); ?>&rowsPerPage=<?php echo $rowsPerPage; ?><?php echo $qsDesignations; ?>">Previous</a>
-                        <?php else: ?>
-                            <button class="pagination_btn_modern" type="button" disabled>Previous</button>
-                        <?php endif; ?>
-
-                        <div class="pagination_pages pagination_pages--modern">
-                            <?php
-                            $pageRange = 5;
-                            $startPage = max(1, $currentPage - (int)floor($pageRange / 2));
-                            $endPage = min($totalPages, $startPage + $pageRange - 1);
-                            if ($endPage - $startPage + 1 < $pageRange) {
-                                $startPage = max(1, $endPage - $pageRange + 1);
-                            }
-
-                            if ($totalPages <= 7) {
-                                for ($i = 1; $i <= $totalPages; $i++) {
-                                    $active = ($i == $currentPage) ? ' active' : '';
-                                    echo '<a class="pagination_page_num' . $active . '" href="?page=' . $i . '&rowsPerPage=' . $rowsPerPage . $qsDesignations . '">' . $i . '</a>';
-                                }
-                            } else {
-                                echo '<a class="pagination_page_num' . (1 == $currentPage ? ' active' : '') . '" href="?page=1&rowsPerPage=' . $rowsPerPage . $qsDesignations . '">1</a>';
-                                if ($startPage > 2) echo '<span class="pagination_ellipsis">...</span>';
-                                for ($i = max(2, $startPage); $i <= min($totalPages - 1, $endPage); $i++) {
-                                    $active = ($i == $currentPage) ? ' active' : '';
-                                    echo '<a class="pagination_page_num' . $active . '" href="?page=' . $i . '&rowsPerPage=' . $rowsPerPage . $qsDesignations . '">' . $i . '</a>';
-                                }
-                                if ($endPage < $totalPages - 1) echo '<span class="pagination_ellipsis">...</span>';
-                                echo '<a class="pagination_page_num' . ($totalPages == $currentPage ? ' active' : '') . '" href="?page=' . $totalPages . '&rowsPerPage=' . $rowsPerPage . $qsDesignations . '">' . $totalPages . '</a>';
-                            }
-                            ?>
-                        </div>
-
-                        <?php if ($currentPage < $totalPages): ?>
-                            <a class="pagination_btn_modern" href="?page=<?php echo ($currentPage + 1); ?>&rowsPerPage=<?php echo $rowsPerPage; ?><?php echo $qsDesignations; ?>">Next</a>
-                        <?php else: ?>
-                            <button class="pagination_btn_modern" type="button" disabled>Next</button>
-                        <?php endif; ?>
-                    </div>
-
-                    <div class="pagination_info">
-                        <?php echo $totalRows ? ('Showing ' . $endEntry . ' of ' . $totalRows . ' results') : 'NO DATA TO DISPLAY'; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <?php dir_render_footer($currentPage, $totalPages, $rowsPerPage, $displayTotal, $qsDesignations); ?>
     </div>
 </div>
 
@@ -305,7 +265,8 @@ try {
                 if (v === initial) return;
                 var u = new URL(window.location.href);
                 u.searchParams.set('page', '1');
-                u.searchParams.set('rowsPerPage', '50');
+                var rowsEl = document.getElementById('dirRowsPerPage');
+                u.searchParams.set('rowsPerPage', rowsEl ? rowsEl.value : (u.searchParams.get('rowsPerPage') || '50'));
                 if (v === '') u.searchParams.delete('q');
                 else u.searchParams.set('q', v);
                 window.location.href = u.toString();

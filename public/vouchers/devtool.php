@@ -169,116 +169,58 @@ if (!$emp_tag_options) {
 ?>
 <!--=============== MAIN ===============!-->
 <link rel="stylesheet" href="../styles/css/ppop.css">
-<div class="main main--dashboard" id="main">
+<?php require __DIR__ . '/partials/directory_table.php'; ?>
+<div class="main main--dashboard dir-page" id="main">
     <header class="voucher-dashboard-header">
         <h1 class="voucher-dashboard-title">User Management</h1>
-        <div class="btn warning btn-flex btn-nowrap popupForm-add voucher-dashboard-btn-primary">
-            <img src="../assets/icons/add-icon.png" alt="">
-            <a class="btn-target" name="" id="btn_add_user">Add New User</a>
-        </div>
+        <button type="button" class="dir-add-btn popupForm-add" id="btn_add_user">
+            <i class="ri-add-line" aria-hidden="true"></i>
+            Add user
+        </button>
     </header>
-    <style>
-        #devtoolFilterForm {
-            display: flex;
-            align-items: flex-end;
-            flex-wrap: wrap !important;
-            width: 100%;
-            gap: 10px;
-        }
-
-        #devtoolFilterForm .filter-chips {
-            flex: 0 0 auto;
-            flex-wrap: nowrap !important;
-        }
-
-        #devtoolFilterForm .filter-search {
-            flex: 1 1 220px;
-            min-width: 0 !important;
-        }
-
-        #devtoolFilterForm .devtool-filter-field {
-            display: flex;
-            flex-direction: column;
-            gap: 0.375rem;
-            flex: 0 0 auto;
-            min-width: 140px;
-        }
-
-        #devtoolFilterForm .devtool-filter-field label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #64748b;
-        }
-
-        #devtoolFilterForm .devtool-filter-field select {
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            padding: 0.5rem 0.75rem;
-            font-size: 0.875rem;
-            min-height: 38px;
-            box-sizing: border-box;
-            background: #fff;
-        }
-
-        #devtoolFilterForm .devtool-filter-actions {
-            display: flex;
-            gap: 0.5rem;
-            flex: 0 0 auto;
-        }
-    </style>
-    <div class="voucher-card voucher-card--filter">
-        <div class="filter-toolbar">
-            <div class="filter-left">
-                <form method="GET" action="" id="devtoolFilterForm" class="filter-toolbar-form">
-                    <div class="filter-chips" aria-label="Filter tools">
-                        <a class="filter-icon-btn" href="devtool.php" aria-label="Home">
-                        </a>
-                        <button type="button" class="filter-icon-btn" aria-label="Copy">
-                        </button>
-                    </div>
-                    <div class="filter-search">
-                        <input type="text" id="filterInput" name="q" value="<?php echo htmlspecialchars($rawQ, ENT_QUOTES, 'UTF-8'); ?>" placeholder="search" autocomplete="off">
-                    </div>
-                    <div class="devtool-filter-field">
-                        <label for="filterOffice">Office</label>
-                        <select name="office" id="filterOffice">
-                            <option value=""<?php echo $filterOffice === '' ? ' selected' : ''; ?>>All offices</option>
-                            <?php foreach ($office_options as $officeOption): ?>
-                                <option value="<?php echo htmlspecialchars($officeOption, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $filterOffice === $officeOption ? ' selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($officeOption, ENT_QUOTES, 'UTF-8'); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="devtool-filter-field">
-                        <label for="filterRole">Role</label>
-                        <select name="role" id="filterRole">
-                            <option value=""<?php echo $filterRole === '' ? ' selected' : ''; ?>>All roles</option>
-                            <?php foreach ($designation_options as $roleOption): ?>
-                                <option value="<?php echo htmlspecialchars($roleOption, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $filterRole === $roleOption ? ' selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($roleOption, ENT_QUOTES, 'UTF-8'); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="devtool-filter-field">
-                        <label for="filterBlock">Block status</label>
-                        <select name="block" id="filterBlock">
-                            <option value="all"<?php echo $blockStatus === 'all' ? ' selected' : ''; ?>>All</option>
-                            <option value="active"<?php echo $blockStatus === 'active' ? ' selected' : ''; ?>>Active</option>
-                            <option value="blocked"<?php echo $blockStatus === 'blocked' ? ' selected' : ''; ?>>Blocked</option>
-                        </select>
-                    </div>
-                    <div class="devtool-filter-actions">
-                        <button type="submit" class="btn primary">Apply</button>
-                        <?php if ($isFiltered): ?>
-                            <a class="btn secondary" href="devtool.php">Clear</a>
-                        <?php endif; ?>
-                    </div>
-                </form>
+    <form method="GET" action="" id="devtoolFilterForm" class="dir-filter-grid">
+        <div class="dir-field dir-field--search">
+            <label for="filterInput">Search</label>
+            <div class="dir-search">
+                <i class="ri-search-line" aria-hidden="true"></i>
+                <input type="text" id="filterInput" name="q" value="<?php echo htmlspecialchars($rawQ, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search name or emp #" autocomplete="off">
             </div>
         </div>
-    </div>
+        <div class="dir-field">
+            <label for="filterOffice">Office</label>
+            <select name="office" id="filterOffice">
+                <option value=""<?php echo $filterOffice === '' ? ' selected' : ''; ?>>All offices</option>
+                <?php foreach ($office_options as $officeOption): ?>
+                    <option value="<?php echo htmlspecialchars($officeOption, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $filterOffice === $officeOption ? ' selected' : ''; ?>>
+                        <?php echo htmlspecialchars($officeOption, ENT_QUOTES, 'UTF-8'); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="dir-field">
+            <label for="filterRole">Role</label>
+            <select name="role" id="filterRole">
+                <option value=""<?php echo $filterRole === '' ? ' selected' : ''; ?>>All roles</option>
+                <?php foreach ($designation_options as $roleOption): ?>
+                    <option value="<?php echo htmlspecialchars($roleOption, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $filterRole === $roleOption ? ' selected' : ''; ?>>
+                        <?php echo htmlspecialchars($roleOption, ENT_QUOTES, 'UTF-8'); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="dir-field">
+            <label for="filterBlock">Status</label>
+            <select name="block" id="filterBlock">
+                <option value="all"<?php echo $blockStatus === 'all' ? ' selected' : ''; ?>>All</option>
+                <option value="active"<?php echo $blockStatus === 'active' ? ' selected' : ''; ?>>Active</option>
+                <option value="blocked"<?php echo $blockStatus === 'blocked' ? ' selected' : ''; ?>>Blocked</option>
+            </select>
+        </div>
+        <?php if ($isFiltered): ?>
+            <a class="dir-clear" href="devtool.php">Clear</a>
+        <?php endif; ?>
+        <button type="submit" class="dir-sr-only">Apply filters</button>
+    </form>
 
     <div class="popup-form voucher-premium-modal popup-form--compact" id="popupForm2">
         <div class="popupForm-box__container">
@@ -374,127 +316,129 @@ if (!$emp_tag_options) {
     </div>
 
     <div class="overlay voucher-premium-overlay" id="overlay"></div>
-    <div class="voucher-card voucher-card--table">
-        <h2 class="voucher-card-title">User Summary</h2>
-        <div class="content-wrapper">
-            <table class="table content_table content_table--dashboard" id="my-Table">
+    <div class="voucher-card voucher-card--table dir-table-card">
+        <div class="content-wrapper dir-table-scroll">
+            <table class="table dir-table" id="my-Table">
                 <thead>
-                    <th>ID</th>
-                    <th>EMP ID</th>
-                    <th>FN</th>
-                    <th>MI</th>
-                    <th>LN</th>
-                    <th>Office</th>
-                    <th>Section</th>
-                    <th>Division</th>
-                    <th>Designation</th>
-                    <th>UDC</th>
-                    <th>Tag</th>
-                    <th>Access Level</th>
-                    <th>Status</th>
-                    <th>Created At</th>
-                    <th>Edit</th>
-                    <th>Block</th>
-                    <th>Unblock</th>
-                    <th>Delete</th>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Office</th>
+                        <th>Section</th>
+                        <th>Division</th>
+                        <th>Designation</th>
+                        <th>UDC</th>
+                        <th>Tag</th>
+                        <th>Access</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="dir-col-actions">Actions</th>
+                    </tr>
                 </thead>
-                <tr>
-                    <?php while ($row = $fetch_users->fetch(PDO::FETCH_ASSOC)) : ?>
-                        <td data-label="id"><?php echo $row['id']; ?></td>
-                        <td data-label="emp_id"><?php echo $row['emp_id']; ?></td>
-                        <td data-label="emp_fn"><?php echo $row['emp_fn']; ?></td>
-                        <td data-label="emp_mi"><?php echo $row['emp_mi']; ?></td>
-                        <td data-label="emp_ln"><?php echo $row['emp_ln']; ?></td>
-                        <td data-label="office"><?php echo $row['office']; ?></td>
-                        <td data-label="section"><?php echo $row['section']; ?></td>
-                        <td data-label="division"><?php echo $row['division']; ?></td>
-                        <td data-label="designation"><?php echo $row['designation']; ?></td>
-                        <td data-label="udc"><?php echo $row['udc']; ?></td>
-                        <td data-label="emp_tag"><?php echo htmlspecialchars((string) ($row['emp_tag'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                        <td data-label="acl"><?php echo $row['access_level']; ?></td>
-                        <?php $isBlocked = (int) ($row['is_blocked'] ?? 0) === 1; ?>
-                        <td data-label="status"><?php echo $isBlocked ? 'Blocked' : 'Active'; ?></td>
-                        <td data-label="is_blocked" class="hidden"><?php echo $isBlocked ? '1' : '0'; ?></td>
-                        <td data-label="created_at"><?php echo $row['created_at']; ?></td>
-
-                        <td data-label="password" class="hidden"><?php echo $row['password']; ?></td>
-
-                        <td data-label=""><button class="btn-target btn success popupForm-edit_user" id="btn_edit" name="btn-edit" type="button">Edit</button></td>
-                        <td data-label="Block">
-                            <?php if (!$isBlocked): ?>
-                                <a href="#"
-                                    data-url="<?php echo '../../protected/handler/devtool_module/block_user_module/block_user_handler.inc.php?emp_id=' . htmlspecialchars((string) $row['emp_id'], ENT_QUOTES, 'UTF-8'); ?>"
-                                    class="btn danger devtool-block-btn">Block</a>
-                            <?php else: ?>
-                                <span class="text-muted">—</span>
-                            <?php endif; ?>
-                        </td>
-                        <td data-label="Unblock">
-                            <?php if ($isBlocked): ?>
-                                <a href="#"
-                                    data-url="<?php echo '../../protected/handler/devtool_module/unblock_user_module/unblock_user_handler.inc.php?emp_id=' . htmlspecialchars((string) $row['emp_id'], ENT_QUOTES, 'UTF-8'); ?>"
-                                    class="btn warning devtool-unblock-btn">Unblock</a>
-                            <?php else: ?>
-                                <span class="text-muted">—</span>
-                            <?php endif; ?>
-                        </td>
-                        <td data-label="Delete"><a data-confirm-nav="Are you sure to delete this user?"
-                                href='<?php echo '../../protected/handler/devtool_module/delete_user_module/delete_user_handler.inc.php?deleteid=' . htmlspecialchars($row['emp_id']) . ''; ?>'
-                                class="btn danger">Delete</a></td>
-                </tr>
-            <?php endwhile; ?>
+                <tbody>
+                    <?php
+                    $hasUserRows = false;
+                    while ($row = $fetch_users->fetch(PDO::FETCH_ASSOC)) :
+                        $hasUserRows = true;
+                        $fn = trim((string) ($row['emp_fn'] ?? ''));
+                        $mi = trim((string) ($row['emp_mi'] ?? ''));
+                        $ln = trim((string) ($row['emp_ln'] ?? ''));
+                        $given = trim($fn . ($mi !== '' ? ' ' . $mi : ''));
+                        if ($ln !== '' && $given !== '') {
+                            $displayName = $ln . ', ' . $given;
+                        } else {
+                            $displayName = trim($ln . ' ' . $given);
+                        }
+                        if ($displayName === '') {
+                            $displayName = 'Unnamed user';
+                        }
+                        $empId = (string) ($row['emp_id'] ?? '');
+                        $isBlocked = (int) ($row['is_blocked'] ?? 0) === 1;
+                        $designationRaw = trim((string) ($row['designation'] ?? ''));
+                        $designationParts = $designationRaw === '' ? [] : array_map('trim', explode(',', $designationRaw));
+                        $tagRaw = trim((string) ($row['emp_tag'] ?? ''));
+                        $createdRaw = trim((string) ($row['created_at'] ?? ''));
+                        $createdLabel = $createdRaw;
+                        if ($createdRaw !== '') {
+                            $createdTs = strtotime($createdRaw);
+                            if ($createdTs !== false) {
+                                $createdLabel = date('M j, Y', $createdTs);
+                            }
+                        }
+                    ?>
+                        <tr>
+                            <td>
+                                <div class="dir-person">
+                                    <span class="dir-avatar" style="<?php echo dir_avatar_style($displayName . '|' . $empId); ?>"><?php echo dir_h(dir_initials($fn !== '' ? $fn : $displayName, $ln)); ?></span>
+                                    <span class="dir-person__text">
+                                        <span class="dir-person__name"><?php echo dir_h($displayName); ?></span>
+                                        <span class="dir-person__meta"><?php echo $empId !== '' ? dir_h($empId) : '—'; ?></span>
+                                    </span>
+                                </div>
+                                <span class="dir-hidden" data-label="id"><?php echo dir_h($row['id'] ?? ''); ?></span>
+                                <span class="dir-hidden" data-label="emp_id"><?php echo dir_h($empId); ?></span>
+                                <span class="dir-hidden" data-label="emp_fn"><?php echo dir_h($fn); ?></span>
+                                <span class="dir-hidden" data-label="emp_mi"><?php echo dir_h($mi); ?></span>
+                                <span class="dir-hidden" data-label="emp_ln"><?php echo dir_h($ln); ?></span>
+                                <span class="dir-hidden" data-label="office"><?php echo dir_h($row['office'] ?? ''); ?></span>
+                                <span class="dir-hidden" data-label="section"><?php echo dir_h($row['section'] ?? ''); ?></span>
+                                <span class="dir-hidden" data-label="division"><?php echo dir_h($row['division'] ?? ''); ?></span>
+                                <span class="dir-hidden" data-label="designation"><?php echo dir_h($designationRaw); ?></span>
+                                <span class="dir-hidden" data-label="udc"><?php echo dir_h($row['udc'] ?? ''); ?></span>
+                                <span class="dir-hidden" data-label="emp_tag"><?php echo dir_h($tagRaw); ?></span>
+                                <span class="dir-hidden" data-label="acl"><?php echo dir_h($row['access_level'] ?? ''); ?></span>
+                                <span class="dir-hidden" data-label="is_blocked"><?php echo $isBlocked ? '1' : '0'; ?></span>
+                                <span class="dir-hidden" data-label="created_at"><?php echo dir_h($createdRaw); ?></span>
+                                <span class="dir-hidden" data-label="password"><?php echo dir_h($row['password'] ?? ''); ?></span>
+                            </td>
+                            <td><?php echo dir_text($row['office'] ?? ''); ?></td>
+                            <td><?php echo dir_text($row['section'] ?? ''); ?></td>
+                            <td><?php echo dir_text($row['division'] ?? ''); ?></td>
+                            <td><?php echo dir_pills($designationParts); ?></td>
+                            <td class="dir-mono"><?php echo dir_text($row['udc'] ?? ''); ?></td>
+                            <td><?php echo $tagRaw !== '' ? dir_pills([$tagRaw]) : dir_text(''); ?></td>
+                            <td><?php echo dir_text($row['access_level'] ?? ''); ?></td>
+                            <td>
+                                <span class="dir-status <?php echo $isBlocked ? 'dir-status--blocked' : 'dir-status--active'; ?>">
+                                    <?php echo $isBlocked ? 'Blocked' : 'Active'; ?>
+                                </span>
+                            </td>
+                            <td><?php echo $createdLabel !== '' ? dir_h($createdLabel) : dir_text(''); ?></td>
+                            <td class="dir-col-actions">
+                                <div class="dir-actions">
+                                    <button class="dir-action btn-target popupForm-edit_user" id="btn_edit" name="btn-edit" type="button" title="Edit" aria-label="Edit user">
+                                        <i class="ri-pencil-line" aria-hidden="true"></i>
+                                    </button>
+                                    <?php if (!$isBlocked): ?>
+                                        <a href="#"
+                                            data-url="<?php echo '../../protected/handler/devtool_module/block_user_module/block_user_handler.inc.php?emp_id=' . rawurlencode($empId); ?>"
+                                            class="dir-action dir-action--warn devtool-block-btn" title="Block" aria-label="Block user">
+                                            <i class="ri-forbid-line" aria-hidden="true"></i>
+                                        </a>
+                                    <?php else: ?>
+                                        <a href="#"
+                                            data-url="<?php echo '../../protected/handler/devtool_module/unblock_user_module/unblock_user_handler.inc.php?emp_id=' . rawurlencode($empId); ?>"
+                                            class="dir-action devtool-unblock-btn" title="Unblock" aria-label="Unblock user">
+                                            <i class="ri-lock-unlock-line" aria-hidden="true"></i>
+                                        </a>
+                                    <?php endif; ?>
+                                    <a data-confirm-nav="Are you sure to delete this user?"
+                                        href="<?php echo '../../protected/handler/devtool_module/delete_user_module/delete_user_handler.inc.php?deleteid=' . rawurlencode($empId); ?>"
+                                        class="dir-action dir-action--danger" title="Delete" aria-label="Delete user">
+                                        <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endwhile; ?>
+                    <?php if (!$hasUserRows): ?>
+                        <tr class="dir-empty">
+                            <td colspan="11">No users to display</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
             </table>
         </div>
-        <!-- Pagination links -->
-        <div class="pagination">
-            <div class="pagination_container pagination_container--modern">
-                <div class="pagination_navigation pagination_navigation--modern">
-                    <?php if ($currentPage > 1): ?>
-                        <a class="pagination_btn_modern" href="?page=<?php echo ($currentPage - 1); ?>&rowsPerPage=<?php echo $rowsPerPage; ?><?php echo $qsDevtool; ?>">Previous</a>
-                    <?php endif; ?>
-
-                    <div class="pagination_pages pagination_pages--modern">
-                        <?php
-                        $pageRange = 5;
-                        $startPage = max(1, $currentPage - floor($pageRange / 2));
-                        $endPage = min($totalPages, $startPage + $pageRange - 1);
-
-                        if ($endPage - $startPage + 1 < $pageRange) {
-                            $startPage = max(1, $endPage - $pageRange + 1);
-                        }
-
-                        if ($startPage > 1): ?>
-                            <a href="?page=1&rowsPerPage=<?php echo $rowsPerPage; ?><?php echo $qsDevtool; ?>">1</a>
-                            <?php if ($startPage > 2): ?>
-                                <span>...</span>
-                            <?php endif; ?>
-                        <?php endif; ?>
-
-                        <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
-                            <a href="?page=<?php echo $i; ?>&rowsPerPage=<?php echo $rowsPerPage; ?><?php echo $qsDevtool; ?>" <?php if ($i == $currentPage) echo 'class="active"'; ?>><?php echo $i; ?></a>
-                        <?php endfor; ?>
-
-                        <?php if ($endPage < $totalPages): ?>
-                            <?php if ($endPage < $totalPages - 1): ?>
-                                <span>...</span>
-                            <?php endif; ?>
-                            <a href="?page=<?php echo $totalPages; ?>&rowsPerPage=<?php echo $rowsPerPage; ?><?php echo $qsDevtool; ?>"><?php echo $totalPages; ?></a>
-                        <?php endif; ?>
-                    </div>
-
-                    <?php if ($currentPage < $totalPages): ?>
-                        <a class="pagination_btn_modern" href="?page=<?php echo ($currentPage + 1); ?>&rowsPerPage=<?php echo $rowsPerPage; ?><?php echo $qsDevtool; ?>">Next</a>
-                    <?php endif; ?>
-                </div>
-                <div class="pagination_info">
-                    <?php
-                    $startEntry = $displayTotal > 0 ? ($currentPage - 1) * $rowsPerPage + 1 : 0;
-                    $endEntry = $displayTotal > 0 ? min($startEntry + $rowsPerPage - 1, $displayTotal) : 0;
-                    echo $displayTotal ? "Showing $endEntry of $displayTotal results" : "NO DATA TO DISPLAY";
-                    ?>
-                </div>
-            </div>
-        </div>
+        <?php dir_render_footer($currentPage, $totalPages, $rowsPerPage, $displayTotal, $qsDevtool); ?>
     </div>
 </div>
 <!--=============== MAIN.JS ===============!-->
@@ -534,7 +478,8 @@ if (!$emp_tag_options) {
             if (!valuesChanged(current)) return;
             var u = new URL(window.location.href);
             u.searchParams.set('page', '1');
-            u.searchParams.set('rowsPerPage', '50');
+            var rowsEl = document.getElementById('dirRowsPerPage');
+            u.searchParams.set('rowsPerPage', rowsEl ? rowsEl.value : (u.searchParams.get('rowsPerPage') || '50'));
             if (current.q === '') u.searchParams.delete('q');
             else u.searchParams.set('q', current.q);
             if (current.office === '') u.searchParams.delete('office');
@@ -551,6 +496,12 @@ if (!$emp_tag_options) {
                 e.preventDefault();
                 applyFilterSearch();
             }
+        });
+
+        ['filterOffice', 'filterRole', 'filterBlock'].forEach(function(id) {
+            var select = document.getElementById(id);
+            if (!select) return;
+            select.addEventListener('change', applyFilterSearch);
         });
 
         form.addEventListener('submit', function(e) {
