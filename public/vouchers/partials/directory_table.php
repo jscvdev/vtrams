@@ -154,6 +154,21 @@ if (!function_exists('dir_h')) {
         background: #1d4ed8;
     }
 
+    .dir-page .dir-toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px 18px 18px;
+        background: #fff;
+        border: 1px solid #e8ecf1;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .dir-page .dir-toolbar .voucher-dashboard-header {
+        margin: 0;
+    }
+
     .dir-page .dir-filter-grid {
         display: flex;
         flex-wrap: wrap;
@@ -176,7 +191,10 @@ if (!function_exists('dir_h')) {
         max-width: 360px;
     }
 
-    .dir-page .dir-field label,
+    .dir-page .dir-field > label {
+        display: none;
+    }
+
     .dir-page .dir-rows {
         font-size: 12px;
         font-weight: 600;

@@ -94,6 +94,11 @@
             return;
         }
         if (el.hasAttribute('data-submit-on-change') && el.form) {
+            if (el.hasAttribute('data-submit-enable-disabled')) {
+                el.form.querySelectorAll('select[disabled]').forEach(function (select) {
+                    select.disabled = false;
+                });
+            }
             el.form.submit();
             return;
         }

@@ -17,15 +17,17 @@ $fetch_voucher_data_url = vtrams_app_path() . '/dashboard.php?fetch=voucher_trac
 ?>
 <?php require __DIR__ . '/../utilities/partials/list_filter_styles.php'; ?>
 <div class="main main--voucher-dashboard util-premium-page calc-page" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <div class="voucher-dashboard-header__text">
             <h1 class="voucher-dashboard-title">Processing Time Calculation Breakdown</h1>
             <p class="voucher-dashboard-subtitle">Apply the total processing time formula to a voucher’s action log, calendar days, and counted segments.</p>
         </div>
         <div class="voucher-dashboard-header__actions">
-            <p id="dashboardRefreshStatus">Loading…</p>
+            <p id="dashboardRefreshStatus" class="dir-toolbar__meta">Loading…</p>
         </div>
     </header>
+    </div>
 
     <div class="voucher-card">
         <h2 class="voucher-card-title">

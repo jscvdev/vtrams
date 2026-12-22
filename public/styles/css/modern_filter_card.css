@@ -1,2 +1,297 @@
-/* Styles for the modern filter toolbar (placeholder). */
+/* Page toolbar shared with User Management (users.php). */
 
+.dir-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 18px 18px;
+    background: #fff;
+    border: 1px solid #e8ecf1;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dir-toolbar .voucher-dashboard-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+.dir-toolbar .voucher-dashboard-title,
+.util-premium-page .dir-toolbar .voucher-dashboard-title,
+.uacs-page .dir-toolbar .voucher-dashboard-title,
+.chk-page .dir-toolbar .voucher-dashboard-title,
+.typ-page .dir-toolbar .voucher-dashboard-title,
+.rt-page .dir-toolbar .voucher-dashboard-title,
+.utl-page .dir-toolbar .voucher-dashboard-title,
+.des-page .dir-toolbar .voucher-dashboard-title,
+.audit-page .dir-toolbar .voucher-dashboard-title,
+.calc-page .dir-toolbar .voucher-dashboard-title {
+    margin: 0;
+    font-family: var(--body-font);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: #333;
+}
+
+.dir-toolbar .voucher-dashboard-subtitle,
+.dir-toolbar .dir-toolbar__subtitle,
+.util-premium-page .dir-toolbar .voucher-dashboard-subtitle {
+    margin: 4px 0 0;
+    max-width: 52rem;
+    color: #64748b;
+    font-family: var(--body-font);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.dir-toolbar .voucher-dashboard-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+form.dir-filter-grid,
+.dir-toolbar form.dir-filter-grid,
+#voucherFilterForm.dir-filter-grid,
+#encodedFilterForm.dir-filter-grid,
+#incomingFilterForm.dir-filter-grid,
+#sentFilterForm.dir-filter-grid,
+#forwardingFilterForm.dir-filter-grid,
+#archivesFilterForm.dir-filter-grid,
+#systemLogsFilterForm.dir-filter-grid,
+#voucherStatusFilterForm.dir-filter-grid,
+#designationsFilterForm.dir-filter-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-end !important;
+    gap: 14px 16px !important;
+    width: 100%;
+}
+
+.dir-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 1 180px;
+    min-width: 150px;
+}
+
+.dir-field--search,
+.dir-field--grow {
+    flex: 1 1 260px;
+    min-width: 220px;
+    max-width: 360px;
+}
+
+.dir-toolbar .dir-field--search,
+.dir-toolbar .dir-field--grow {
+    max-width: 420px;
+}
+
+.dir-field > label,
+.dir-toolbar .dir-field > label,
+.dir-page .dir-field > label,
+.status-report-filter-bar__field > label,
+.calc-filter-field > label {
+    display: none;
+}
+
+.dir-rows {
+    font-family: var(--body-font);
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-align: left;
+}
+
+.dir-field input[type="text"],
+.dir-field input[type="search"],
+.dir-field input[type="number"],
+.dir-field select,
+.dir-rows select {
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    color: #1f2937;
+    font-family: var(--body-font);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    padding: 0 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dir-field input[type="text"]:focus,
+.dir-field input[type="search"]:focus,
+.dir-field input[type="number"]:focus,
+.dir-field select:focus,
+.dir-rows select:focus {
+    outline: none;
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.dir-field select:disabled {
+    background: #f8fafc;
+    color: #94a3b8;
+}
+
+.dir-search {
+    position: relative;
+}
+
+.dir-search i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.dir-search input[type="text"],
+.dir-search input[type="search"] {
+    padding-left: 36px;
+}
+
+.dir-clear {
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 4px;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dir-clear:hover {
+    color: #1d4ed8;
+}
+
+.dir-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.dir-add-btn,
+.dir-toolbar .voucher-dashboard-btn-primary,
+.dir-toolbar .util-header-btn--primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--body-font);
+    height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+}
+
+.dir-add-btn:hover,
+.dir-toolbar .voucher-dashboard-btn-primary:hover,
+.dir-toolbar .util-header-btn--primary:hover {
+    background: #1d4ed8;
+}
+
+.dir-toolbar .util-header-btn {
+    height: 40px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.dir-toolbar .dir-toolbar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.dir-toolbar .dir-toolbar__btn {
+    height: 40px;
+    border-radius: 10px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dir-toolbar .dir-toolbar__btn--primary {
+    border: none;
+    background: #2563eb;
+    color: #fff;
+}
+
+.dir-toolbar .dir-toolbar__btn--ghost {
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #334155;
+}
+
+.dir-toolbar__meta {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.util-list-filter-embed .dir-filter-grid {
+    gap: 8px;
+}
+
+.util-list-filter-embed .dir-field label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.util-list-filter-embed .dir-field,
+.util-list-filter-embed .dir-field--search {
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 12rem;
+}
+
+.util-list-filter-embed .dir-field input[type="text"],
+.util-list-filter-embed .dir-field select {
+    height: 36px;
+}

@@ -31,21 +31,23 @@
 .status-report-filter-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 15px;
+    gap: 14px 16px;
     align-items: flex-end;
     background-color: #fff;
-    padding: 16px 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    margin-bottom: 20px;
-    color: rgb(75 85 99 / 0.9);
+    padding: 16px 18px 18px;
+    border: 1px solid #e8ecf1;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    margin-bottom: 0;
+    color: #64748b;
+    font-family: var(--body-font);
 }
 
 .status-report-filter-bar__form {
     width: 100%;
     display: flex;
     flex-wrap: wrap;
-    gap: 15px;
+    gap: 14px 16px;
     align-items: flex-end;
 }
 
@@ -53,35 +55,47 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    min-width: 180px;
+    min-width: 150px;
+    flex: 0 1 180px;
 }
 
 .status-report-filter-bar__field--grow {
-    flex: 1;
-    min-width: 240px;
+    flex: 1 1 260px;
+    min-width: 220px;
+    max-width: 420px;
 }
 
-.status-report-filter-bar__field label {
-    font-size: 14px;
-    font-weight: 500;
+.status-report-filter-bar__field > label {
+    display: none;
 }
 
 .status-report-filter-bar__field select,
-.status-report-filter-bar__field input[type="text"] {
-    padding: 8px 10px;
-    border-radius: 5px;
-    border: 1px solid rgb(209 213 219 / 1);
+.status-report-filter-bar__field input[type="text"],
+.status-report-filter-bar__field input[type="number"] {
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #1f2937;
+    font-family: var(--body-font);
     font-size: 14px;
-    min-height: 38px;
+    font-weight: 500;
+    text-align: left;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .status-report-filter-bar__apply,
 .status-report-filter-bar__print {
     border: none;
-    border-radius: 5px;
-    padding: 8px 16px;
-    height: 38px;
+    border-radius: 10px;
+    padding: 0 16px;
+    height: 40px;
+    font-family: var(--body-font);
     font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
 }
 

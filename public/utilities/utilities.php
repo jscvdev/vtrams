@@ -1087,12 +1087,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php require __DIR__ . '/partials/list_filter_styles.php'; ?>
 
 <div class="main main--voucher-dashboard util-premium-page utl-page" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <div class="voucher-dashboard-header__text">
             <h1 class="voucher-dashboard-title">Signatories</h1>
             <p class="voucher-dashboard-subtitle">Manage LDDAP-ADA signatory options and voucher defaults per office.</p>
         </div>
     </header>
+    </div>
 
     <div class="voucher-card voucher-card--table">
         <h2 class="voucher-card-title">

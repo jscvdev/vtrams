@@ -214,12 +214,8 @@
         padding: 1rem 1.25rem;
     }
 
-    .util-premium-page .calc-filter-field label {
-        display: block;
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #64748b;
-        margin-bottom: 0.375rem;
+    .util-premium-page .calc-filter-field > label {
+        display: none;
     }
 
     .util-premium-page .calc-filter-field select:disabled {
@@ -230,13 +226,19 @@
     .util-premium-page .calc-filter-field select,
     .util-premium-page .calc-filter-field input[type="search"],
     .util-premium-page .calc-filter-field input[type="text"] {
+        width: 100%;
+        height: 40px;
         border-radius: 10px;
-        border: 1px solid #d4dbe6;
-        padding: 0.5rem 0.75rem;
-        font-size: 0.875rem;
-        min-height: 38px;
+        border: 1px solid #e5e7eb;
+        padding: 0 12px;
+        font-family: var(--body-font);
+        font-size: 14px;
+        font-weight: 500;
+        color: #1f2937;
+        text-align: left;
         box-sizing: border-box;
         background: #fff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
     .util-premium-page .calc-filter-actions {
@@ -564,5 +566,40 @@
         .util-premium-page .util-subtabs-hint {
             text-align: center;
         }
+    }
+
+    .util-premium-page .dir-toolbar .voucher-dashboard-header,
+    .uacs-page .dir-toolbar .voucher-dashboard-header,
+    .chk-page .dir-toolbar .voucher-dashboard-header,
+    .typ-page .dir-toolbar .voucher-dashboard-header,
+    .rt-page .dir-toolbar .voucher-dashboard-header,
+    .utl-page .dir-toolbar .voucher-dashboard-header {
+        margin-bottom: 0;
+    }
+
+    .util-premium-page .dir-toolbar .voucher-dashboard-title,
+    .uacs-page .dir-toolbar .voucher-dashboard-title,
+    .chk-page .dir-toolbar .voucher-dashboard-title,
+    .typ-page .dir-toolbar .voucher-dashboard-title,
+    .rt-page .dir-toolbar .voucher-dashboard-title,
+    .utl-page .dir-toolbar .voucher-dashboard-title,
+    .des-page .dir-toolbar .voucher-dashboard-title,
+    .audit-page .dir-toolbar .voucher-dashboard-title,
+    .calc-page .dir-toolbar .voucher-dashboard-title {
+        font-family: var(--body-font);
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        color: #333;
+    }
+
+    .util-premium-page .dir-toolbar .voucher-dashboard-subtitle,
+    .util-premium-page .dir-toolbar .dir-toolbar__subtitle {
+        font-family: var(--body-font);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.45;
+        color: #64748b;
     }
 </style>

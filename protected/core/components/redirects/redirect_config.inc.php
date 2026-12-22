@@ -119,12 +119,12 @@ if (!function_exists('vtrams_page_base_href')) {
 }
 
 /**
- * Redirect keys => path relative to public folder (e.g. vouchers/devtool.php, documents/pending.php)
+ * Redirect keys => path relative to public folder (e.g. vouchers/users.php, documents/pending.php)
  * Used for both PHP header Location and JS redirect map.
  */
 $GLOBALS['REDIRECT_MAP'] = [
     // Vouchers
-    'devtool'                          => 'vouchers/devtool.php',
+    'devtool'                          => 'vouchers/users.php',
     'settings'                         => 'vouchers/settings.php',
     'voucher'                          => 'vouchers/voucher.php',
     'voucher_encoded'                  => 'vouchers/voucher_encoded.php',

@@ -34,9 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 
 <div class="main main--dashboard util-page" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <h1 class="voucher-dashboard-title">Utilities</h1>
     </header>
+    </div>
 
     <div class="voucher-card voucher-card--table">
         <h2 class="voucher-card-title"><i class="ri-price-tag-3-line ri-icon"></i> Set emp_tag</h2>

@@ -141,38 +141,30 @@ $qsTableFilter = voucher_table_filter_query_suffix($tableFilter);
 <div id="searchResults"></div>
 <!--=============== MAIN ===============!-->
 <div class="main main--voucher-dashboard" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
-        <h1 class="voucher-dashboard-title">System Logs</h1>
-        <p style="color: rgb(75 85 99 / 0.9); margin: 0.25rem 0 0;">Audit trail of voucher actions across offices</p>
-    </header>
-    <div class="voucher-card voucher-card--filter">
-        <div class="filter-toolbar">
-            <div class="filter-left">
-                <form method="GET" action="" id="systemLogsFilterForm" class="filter-toolbar-form voucher-overview-filter-form" data-prevent-submit>
-                    <div class="filter-chips" aria-label="Filter tools">
-                        <a class="filter-icon-btn" href="voucher_system_logs.php" aria-label="Home"></a>
-                        <button type="button" class="filter-icon-btn" aria-label="Copy"></button>
-                    </div>
-                    <?php if (!empty($officeQueryContext['is_main_processing_view'])) : ?>
-                        <div class="filter-office-select">
-                            <label class="hidden" for="officeFilter">Office</label>
-                            <select id="officeFilter" name="office" aria-label="Filter by office">
-                                <option value="all"<?= ($officeQueryContext['selected_office'] ?? 'all') === 'all' ? ' selected' : '' ?>>All Offices</option>
-                                <?php foreach ((array) ($officeQueryContext['selectable_offices'] ?? []) as $officeName) : ?>
-                                    <option value="<?= htmlspecialchars((string) $officeName, ENT_QUOTES, 'UTF-8') ?>"<?= ($officeQueryContext['selected_office'] ?? 'all') !== 'all' && voucher_status_report_office_in_list((string) ($officeQueryContext['selected_office'] ?? ''), [(string) $officeName]) ? ' selected' : '' ?>>
-                                        <?= htmlspecialchars((string) $officeName, ENT_QUOTES, 'UTF-8') ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                    <?php endif; ?>
-                    <?php voucher_table_filter_render_controls($tableFilter); ?>
-                    <div class="filter-search">
-                        <input type="text" id="filterInput" name="searchTerm" value="<?php echo htmlspecialchars($rawSearch, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Payee, office, or processing no." autocomplete="off">
-                    </div>
-                </form>
-            </div>
+        <div>
+            <h1 class="voucher-dashboard-title">System Logs</h1>
+            <p class="dir-toolbar__subtitle">Audit trail of voucher actions across offices</p>
         </div>
+    </header>
+    <form method="GET" action="" id="systemLogsFilterForm" class="dir-filter-grid" data-prevent-submit>
+        <?php if (!empty($officeQueryContext['is_main_processing_view'])) : ?>
+            <div class="dir-field">
+                <label for="officeFilter">Office</label>
+                <select id="officeFilter" name="office">
+                    <option value="all"<?= ($officeQueryContext['selected_office'] ?? 'all') === 'all' ? ' selected' : '' ?>>All offices</option>
+                    <?php foreach ((array) ($officeQueryContext['selectable_offices'] ?? []) as $officeName) : ?>
+                        <option value="<?= htmlspecialchars((string) $officeName, ENT_QUOTES, 'UTF-8') ?>"<?= ($officeQueryContext['selected_office'] ?? 'all') !== 'all' && voucher_status_report_office_in_list((string) ($officeQueryContext['selected_office'] ?? ''), [(string) $officeName]) ? ' selected' : '' ?>>
+                            <?= htmlspecialchars((string) $officeName, ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        <?php endif; ?>
+        <?php voucher_table_filter_render_controls($tableFilter); ?>
+        <?php voucher_toolbar_search_field('filterInput', 'searchTerm', $rawSearch, 'Payee, office, or processing no.'); ?>
+    </form>
     </div>
 
     <style>

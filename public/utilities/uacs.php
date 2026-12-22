@@ -453,6 +453,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php require __DIR__ . '/partials/list_filter_styles.php'; ?>
 
 <div class="main main--voucher-dashboard util-premium-page uacs-page" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <div class="voucher-dashboard-header__text">
             <h1 class="voucher-dashboard-title">UACS Codes</h1>
@@ -468,6 +469,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $list_hidden_fields = ['tab' => $active_uacs_tab];
     require __DIR__ . '/partials/list_filter_toolbar.php';
     ?>
+    </div>
 
     <div class="voucher-card voucher-card--table">
         <h2 class="voucher-card-title">

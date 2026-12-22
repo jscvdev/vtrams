@@ -171,6 +171,7 @@ if (!$emp_tag_options) {
 <link rel="stylesheet" href="../styles/css/ppop.css">
 <?php require __DIR__ . '/partials/directory_table.php'; ?>
 <div class="main main--dashboard dir-page" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <h1 class="voucher-dashboard-title">User Management</h1>
         <button type="button" class="dir-add-btn popupForm-add" id="btn_add_user">
@@ -217,10 +218,11 @@ if (!$emp_tag_options) {
             </select>
         </div>
         <?php if ($isFiltered): ?>
-            <a class="dir-clear" href="devtool.php">Clear</a>
+            <a class="dir-clear" href="users.php">Clear</a>
         <?php endif; ?>
         <button type="submit" class="dir-sr-only">Apply filters</button>
     </form>
+    </div>
 
     <div class="popup-form voucher-premium-modal popup-form--compact" id="popupForm2">
         <div class="popupForm-box__container">

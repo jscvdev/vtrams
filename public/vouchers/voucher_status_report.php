@@ -126,12 +126,14 @@ $statusReportRowMetaLabel = $isDefaultPreview
         : 'Showing ' . $shownFrom . '–' . $shownTo . ' of ' . $matchedTotal . ' matching');
 ?>
 <div class="main main--voucher-dashboard" id="main">
-    <header class="voucher-dashboard-header no-print">
-        <h1 class="voucher-dashboard-title">Status Report</h1>
-        <p style="color: rgb(75 85 99 / 0.9); margin: 0.25rem 0 0;">
-            Voucher status overview for all transmitted vouchers for all offices / per office.
-        </p>
+    <div class="dir-toolbar no-print">
+    <header class="voucher-dashboard-header">
+        <div>
+            <h1 class="voucher-dashboard-title">Status Report</h1>
+            <p class="dir-toolbar__subtitle">Voucher status overview for all transmitted vouchers for all offices / per office.</p>
+        </div>
     </header>
+    </div>
 
     <div class="status-report-print-header print-only">
         <div class="status-report-print-banner">
@@ -274,6 +276,7 @@ $statusReportRowMetaLabel = $isDefaultPreview
                 gap: 0.85rem;
             }
 
+            .main--voucher-dashboard > .dir-toolbar,
             .main--voucher-dashboard > .voucher-dashboard-header,
             .main--voucher-dashboard > .status-report-stats-card,
             .main--voucher-dashboard > .status-report-filter-bar {
@@ -376,9 +379,8 @@ $statusReportRowMetaLabel = $isDefaultPreview
                 min-width: 150px;
             }
 
-            .status-report-filter-bar__field label {
-                font-size: 14px;
-                font-weight: 500;
+            .status-report-filter-bar__field > label {
+                display: none;
             }
 
             .status-report-filter-bar__field select:disabled {
@@ -389,11 +391,18 @@ $statusReportRowMetaLabel = $isDefaultPreview
             .status-report-filter-bar__field select,
             .status-report-filter-bar__field input[type="text"],
             .status-report-filter-bar__field input[type="date"] {
-                padding: 8px 10px;
-                border-radius: 5px;
-                border: 1px solid rgb(209 213 219 / 1);
+                width: 100%;
+                height: 40px;
+                box-sizing: border-box;
+                padding: 0 12px;
+                border-radius: 10px;
+                border: 1px solid #e5e7eb;
+                background: #fff;
+                color: #1f2937;
+                font-family: var(--body-font);
                 font-size: 14px;
-                min-height: 38px;
+                font-weight: 500;
+                text-align: left;
             }
 
             .status-report-filter-bar__field--print-limit {

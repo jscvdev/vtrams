@@ -54,12 +54,14 @@ $printGeneratedAt = date('Y-m-d H:i:s');
 $pageTitleHelperName = $header_text ?? 'Returned Vouchers';
 ?>
 <div class="main main--voucher-dashboard" id="main">
-    <header class="voucher-dashboard-header no-print">
-        <h1 class="voucher-dashboard-title">Returned Vouchers</h1>
-        <p style="color: rgb(75 85 99 / 0.9); margin: 0.25rem 0 0;">
-            View-only list of vouchers still at returned status within your liaison office and sub-offices (excludes paid and vouchers already re-received by the returner).
-        </p>
+    <div class="dir-toolbar no-print">
+    <header class="voucher-dashboard-header">
+        <div>
+            <h1 class="voucher-dashboard-title">Returned Vouchers</h1>
+            <p class="dir-toolbar__subtitle">View-only list of vouchers still at returned status within your liaison office and sub-offices (excludes paid and vouchers already re-received by the returner).</p>
+        </div>
     </header>
+    </div>
 
     <div class="status-report-print-header print-only">
         <div class="status-report-print-banner">

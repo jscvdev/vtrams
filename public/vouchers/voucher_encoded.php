@@ -74,28 +74,11 @@ function session_contains_phrase($phrase)
 ?>
 <!--=============== MAIN ===============!-->
 <div class="main main--voucher-dashboard" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <h1 class="voucher-dashboard-title">Encoded</h1>
     </header>
     <style>
-        #encodedFilterForm {
-            display: flex;
-            align-items: center;
-            flex-wrap: nowrap !important;
-            width: 100%;
-            gap: 10px;
-        }
-
-        #encodedFilterForm .filter-chips {
-            flex: 0 0 auto;
-            flex-wrap: nowrap !important;
-        }
-
-        #encodedFilterForm .filter-search {
-            flex: 1 1 auto;
-            min-width: 0 !important;
-        }
-
         /* Row burger menu */
         .voucher-row-menu-cell {
             width: 44px;
@@ -205,22 +188,15 @@ function session_contains_phrase($phrase)
             color: #2563eb;
         }
     </style>
-    <div class="voucher-card voucher-card--filter">
-        <div class="filter-toolbar">
-            <div class="filter-left">
-                <form method="GET" action="" id="encodedFilterForm" class="filter-toolbar-form" data-prevent-submit>
-                    <div class="filter-chips" aria-label="Voucher filter tools">
-                        <a class="filter-icon-btn" href="voucher_encoded.php" aria-label="Home">
-                        </a>
-                        <button type="button" class="filter-icon-btn" aria-label="Copy">
-                        </button>
-                    </div>
-                    <div class="filter-search">
-                        <input type="text" id="filterInput" placeholder="search" autocomplete="off">
-                    </div>
-                </form>
+    <form method="GET" action="" id="encodedFilterForm" class="dir-filter-grid" data-prevent-submit>
+        <div class="dir-field dir-field--search">
+            <label for="filterInput">Search</label>
+            <div class="dir-search">
+                <i class="ri-search-line" aria-hidden="true"></i>
+                <input type="text" id="filterInput" placeholder="Search payee or voucher" autocomplete="off">
             </div>
         </div>
+    </form>
     </div>
     <div class="overlay voucher-premium-overlay" id="overlay"></div>
     <style>

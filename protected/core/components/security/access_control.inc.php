@@ -55,7 +55,7 @@ class AccessControl
      * Maps file names to required ACL levels
      */
     private static $fileAccessRules = [
-        'devtool.php' => 999,
+        'users.php' => 999,
         'edit_form.php' => 999,
         'designations.php' => 999,
         'utilities.php' => 999,

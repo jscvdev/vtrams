@@ -144,7 +144,7 @@ $header_text = $pageTitleHelper->getHeaderText();
         asset_base_stylesheets($vtramsStylesHref, $vtramsStylesDir);
         asset_stylesheet($vtramsStylesHref . 'ustyle.css', $vtramsStylesDir . '/ustyle.css');
     }
-    if ($file_name == 'devtool.php') {
+    if ($file_name == 'users.php') {
         asset_base_stylesheets($vtramsStylesHref, $vtramsStylesDir);
     }
     ?>
@@ -407,7 +407,7 @@ $header_text = $pageTitleHelper->getHeaderText();
                                 </h3>
                                 <div class='sidebar__list'>
                                     <div class="sidebar-link-container">
-                                        <a href="<?php echo $vtramsPageHref('devtool.php'); ?>" class='sidebar__link'>
+                                        <a href="<?php echo $vtramsPageHref('users.php'); ?>" class='sidebar__link'>
                                             <i class='ri-team-line'></i>
                                             <span class='sidebar__link-name'>Users</span>
                                             <span class='sidebar__link-floating'>Users</span>

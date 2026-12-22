@@ -95,12 +95,14 @@ $handlerUrl = '../../protected/handler/voucher_return_module/voucher_retract_app
     .retract-status-pill--rejected { background: #fee2e2; color: #991b1b; }
 </style>
 <div class="main main--voucher-dashboard" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
-        <h1 class="voucher-dashboard-title">Retract Approvals</h1>
-        <p style="color: rgb(75 85 99 / 0.9); margin: 0.25rem 0 0;">
-            Vouchers already acted on by a processing-office unit (Planning, Budget, Accounting, Cashiers, and similar) cannot be retracted immediately. Approve or reject those requests here.
-        </p>
+        <div>
+            <h1 class="voucher-dashboard-title">Retract Approvals</h1>
+            <p class="dir-toolbar__subtitle">Vouchers already acted on by a processing-office unit (Planning, Budget, Accounting, Cashiers, and similar) cannot be retracted immediately. Approve or reject those requests here.</p>
+        </div>
     </header>
+    </div>
 
     <div class="voucher-card status-report-stats-card" style="margin-bottom: 16px;">
         <div class="status-report-stats">

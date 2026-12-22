@@ -347,6 +347,7 @@ $type_visible = count($type_rows);
 <?php require __DIR__ . '/partials/list_filter_styles.php'; ?>
 
 <div class="main main--voucher-dashboard util-premium-page typ-page" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <div class="voucher-dashboard-header__text">
             <h1 class="voucher-dashboard-title">Types</h1>
@@ -364,6 +365,7 @@ $type_visible = count($type_rows);
     $list_type_filter_label = 'Type';
     require __DIR__ . '/partials/list_filter_toolbar.php';
     ?>
+    </div>
 
     <div class="voucher-card voucher-card--table">
         <h2 class="voucher-card-title">

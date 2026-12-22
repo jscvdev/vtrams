@@ -59,14 +59,14 @@ unset($row);
     }
 </style>
 <div class="main main--voucher-dashboard" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <div>
             <h1 class="voucher-dashboard-title">SQL Error Logs</h1>
-            <p style="color: rgb(75 85 99 / 0.9); margin: 0.25rem 0 0;">
-                Database errors stay listed until a System Admin opens this page or the SQL Errors notification in the header.
-            </p>
+            <p class="dir-toolbar__subtitle">Database errors stay listed until a System Admin opens this page or the SQL Errors notification in the header.</p>
         </div>
     </header>
+    </div>
 
     <div class="voucher-card status-report-stats-card" style="margin-bottom: 16px;">
         <div class="status-report-stats">

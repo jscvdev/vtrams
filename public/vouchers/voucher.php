@@ -60,32 +60,15 @@ function session_contains_phrase($phrase)
 ?>
 <!--=============== MAIN ===============!-->
 <div class="main main--voucher-dashboard" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <h1 class="voucher-dashboard-title">Vouchers</h1>
-        <div class="btn warning btn-flex btn-nowrap popupForm-add btn-pad voucher-dashboard-btn-primary" id="voucher-dashboard-new-btn">
-            <img src="../assets/icons/add-icon.png" alt="">
-            <a id="openPopup">New Voucher</a>
-        </div>
+        <button type="button" class="dir-add-btn popupForm-add" id="openPopup">
+            <i class="ri-add-line" aria-hidden="true"></i>
+            New voucher
+        </button>
     </header>
     <style>
-        #voucherFilterForm {
-            display: flex;
-            align-items: center;
-            flex-wrap: nowrap !important;
-            width: 100%;
-            gap: 10px;
-        }
-
-        #voucherFilterForm .filter-chips {
-            flex: 0 0 auto;
-            flex-wrap: nowrap !important;
-        }
-
-        #voucherFilterForm .filter-search {
-            flex: 1 1 auto;
-            min-width: 0 !important;
-        }
-
         /* Row burger menu */
         .voucher-row-menu-cell {
             width: 44px;
@@ -195,22 +178,15 @@ function session_contains_phrase($phrase)
             color: #2563eb;
         }
     </style>
-    <div class="voucher-card voucher-card--filter">
-        <div class="filter-toolbar">
-            <div class="filter-left">
-                <form method="GET" action="" id="voucherFilterForm" class="filter-toolbar-form" data-prevent-submit>
-                    <div class="filter-chips" aria-label="Voucher filter tools">
-                        <a class="filter-icon-btn" href="voucher.php" aria-label="Home">
-                        </a>
-                        <button type="button" class="filter-icon-btn" aria-label="Copy">
-                        </button>
-                    </div>
-                    <div class="filter-search">
-                        <input type="text" id="filterInput" placeholder="search" autocomplete="off">
-                    </div>
-                </form>
+    <form method="GET" action="" id="voucherFilterForm" class="dir-filter-grid" data-prevent-submit>
+        <div class="dir-field dir-field--search">
+            <label for="filterInput">Search</label>
+            <div class="dir-search">
+                <i class="ri-search-line" aria-hidden="true"></i>
+                <input type="text" id="filterInput" placeholder="Search payee or voucher" autocomplete="off">
             </div>
         </div>
+    </form>
     </div>
     <div class="popup-form voucher-premium-modal popup-form--compact" id="popupForm2">
         <div class="popupForm-box__container">

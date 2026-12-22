@@ -380,6 +380,7 @@ $auditActionPillClass = static function (string $action): string {
     }
 </style>
 <div class="main main--voucher-dashboard util-premium-page audit-page" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <div class="voucher-dashboard-header__text">
             <h1 class="voucher-dashboard-title">Auditing</h1>
@@ -397,6 +398,15 @@ $auditActionPillClass = static function (string $action): string {
             </button>
         </div>
     </header>
+    <div class="dir-field dir-field--search">
+        <label for="filterInput">Search</label>
+        <div class="dir-search">
+            <i class="ri-search-line" aria-hidden="true"></i>
+            <input type="text" id="filterInput" name="q" value="<?php echo htmlspecialchars($rawQ, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Description, action, user, IP, or request" autocomplete="off">
+        </div>
+    </div>
+    <p class="dir-toolbar__meta">Press Enter to search. Showing up to <?php echo (int) $maxBrowse; ?> most recent matching entries.</p>
+    </div>
 
     <div class="voucher-card audit-stats-card">
         <div class="audit-stats">
@@ -417,16 +427,6 @@ $auditActionPillClass = static function (string $action): string {
                 <strong class="audit-stat__value"><?php echo number_format((int) $stats['error_logs']); ?></strong>
             </div>
         </div>
-    </div>
-
-    <div class="voucher-card voucher-card--filter audit-filter-card">
-        <div class="audit-filter-row">
-            <div class="audit-filter-field">
-                <label for="filterInput">Search audit trail</label>
-                <input type="text" id="filterInput" name="q" value="<?php echo htmlspecialchars($rawQ, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Description, action, user, IP, request URI…" autocomplete="off">
-            </div>
-        </div>
-        <p class="audit-filter-hint">Press Enter to search. Showing up to <?php echo (int) $maxBrowse; ?> most recent matching entries.</p>
     </div>
 
     <div class="voucher-card voucher-card--table">

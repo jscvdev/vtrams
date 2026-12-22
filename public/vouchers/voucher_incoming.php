@@ -155,6 +155,7 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
 ?>
 <!--=============== MAIN ===============!-->
 <div class="main main--voucher-dashboard" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <h1 class="voucher-dashboard-title">Incoming</h1>
     </header>
@@ -460,51 +461,13 @@ $incoming_is_accounting_role = in_array('Accounting Unit', $target, true)
             color: #2563eb;
         }
     </style>
-    <div class="voucher-card voucher-card--filter">
-        <div class="filter-toolbar">
-            <div class="filter-left">
-                <form method="GET" action="" id="incomingFilterForm" class="filter-toolbar-form">
-                    <div class="filter-chips" aria-label="Voucher filter tools">
-                        <a class="filter-icon-btn" href="voucher_incoming.php" aria-label="Home">
-                        </a>
-                        <button type="button" class="filter-icon-btn" aria-label="Copy">
-                        </button>
-                        <label class="filter-type-select filter-type-select--modern filter-type-select--custom" id="filterTypeDropdown" aria-label="Filter by voucher type">
-                            <?php
-                            $active_type_label = 'All Types';
-                            foreach ($dashboard_voucher_types as $type_value => $type_label) {
-                                if ($voucher_type_filter === (string) $type_value) {
-                                    $active_type_label = (string) $type_label;
-                                    break;
-                                }
-                            }
-                            ?>
-                            <input type="hidden" name="voucher_type" id="filterInputType" value="<?= htmlspecialchars((string) $voucher_type_filter, ENT_QUOTES, 'UTF-8') ?>">
-                            <button type="button" class="filter-type-trigger" id="filterTypeTrigger" aria-haspopup="listbox" aria-expanded="false">
-                                <?= htmlspecialchars((string) $active_type_label, ENT_QUOTES, 'UTF-8') ?>
-                            </button>
-                            <div class="filter-type-menu" id="filterTypeMenu" role="listbox" aria-label="Voucher type options">
-                                <button type="button" class="filter-type-option <?= $voucher_type_filter === 'all' ? 'is-active' : '' ?>" data-value="all">All Types</button>
-                                <?php foreach ($dashboard_voucher_types as $type_value => $type_label): ?>
-                                    <button
-                                        type="button"
-                                        class="filter-type-option <?= $voucher_type_filter === (string) $type_value ? 'is-active' : '' ?>"
-                                        data-value="<?= htmlspecialchars((string) $type_value, ENT_QUOTES, 'UTF-8') ?>">
-                                        <?= htmlspecialchars((string) $type_label, ENT_QUOTES, 'UTF-8') ?>
-                                    </button>
-                                <?php endforeach; ?>
-                            </div>
-                        </label>
-                    </div>
-                    <?php voucher_table_filter_render_controls($tableFilter, [
-                        'include_recent_sort' => true,
-                    ]); ?>
-                    <div class="filter-search">
-                        <input type="text" id="filterInput" name="q" value="<?php echo htmlspecialchars($rawQ, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Payee, office, or processing no." autocomplete="off">
-                    </div>
-                </form>
-            </div>
-        </div>
+    <form method="GET" action="" id="incomingFilterForm" class="dir-filter-grid">
+        <?php voucher_toolbar_type_field($dashboard_voucher_types, (string) $voucher_type_filter); ?>
+        <?php voucher_table_filter_render_controls($tableFilter, [
+            'include_recent_sort' => true,
+        ]); ?>
+        <?php voucher_toolbar_search_field('filterInput', 'q', $rawQ, 'Payee, office, or processing no.'); ?>
+    </form>
     </div>
     <div class="popup-form voucher-premium-modal popup-form--compact" id="popupForm">
         <div class="popupForm-box__container">

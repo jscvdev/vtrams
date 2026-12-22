@@ -87,14 +87,15 @@ try {
 <?php require __DIR__ . '/../utilities/partials/list_filter_styles.php'; ?>
 <?php require __DIR__ . '/partials/directory_table.php'; ?>
 <div class="main main--voucher-dashboard util-premium-page des-page dir-page" id="main">
+    <div class="dir-toolbar">
     <header class="voucher-dashboard-header">
         <div class="voucher-dashboard-header__text">
             <h1 class="voucher-dashboard-title">Designations</h1>
             <p class="voucher-dashboard-subtitle">Manage designation limits, UDC assignments, and office visibility for voucher routing.</p>
         </div>
         <div class="voucher-dashboard-header__actions">
-            <button type="button" class="util-header-btn util-header-btn--primary popupForm-add" id="btn_add_designation">
-                <i class="ri-add-line"></i> Add designation
+            <button type="button" class="dir-add-btn popupForm-add" id="btn_add_designation">
+                <i class="ri-add-line" aria-hidden="true"></i> Add designation
             </button>
         </div>
     </header>
@@ -110,6 +111,7 @@ try {
             <a class="dir-clear" href="designations.php">Clear</a>
         <?php endif; ?>
     </form>
+    </div>
 
     <div class="popup-form voucher-premium-modal popup-form--compact" id="popupForm2">
         <div class="popupForm-box__container">

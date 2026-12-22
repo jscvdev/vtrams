@@ -170,10 +170,10 @@ function voucher_table_filter_render_controls(array $parsed, array $opts = []): 
     $monthId = (string) ($opts['month_id'] ?? 'tableMonthFilter');
     $dayId = (string) ($opts['day_id'] ?? 'tableDayFilter');
     $sortId = (string) ($opts['sort_id'] ?? 'tableSortFilter');
-    $fieldClass = (string) ($opts['field_class'] ?? 'filter-ymd-select');
+    $fieldClass = (string) ($opts['field_class'] ?? 'dir-field');
     $includeSort = ($opts['include_sort'] ?? true) !== false;
     $includeRecentSort = !empty($opts['include_recent_sort']);
-    $visibleLabels = !empty($opts['visible_labels']);
+    $visibleLabels = array_key_exists('visible_labels', $opts) ? !empty($opts['visible_labels']) : true;
     $labelClass = $visibleLabels ? '' : 'hidden';
     $currentYear = (int) date('Y');
     $startYear = (int) ($opts['start_year'] ?? 2010);
@@ -230,6 +230,36 @@ function voucher_table_filter_render_controls(array $parsed, array $opts = []): 
         </select>
     </div>
     <?php endif;
+}
+
+function voucher_toolbar_type_field(array $types, string $selected, string $id = 'filterInputType'): void
+{
+    ?>
+    <div class="dir-field">
+        <label for="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>">Type</label>
+        <select name="voucher_type" id="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" data-submit-on-change data-submit-enable-disabled>
+            <option value="all"<?= ($selected === '' || $selected === 'all') ? ' selected' : '' ?>>All types</option>
+            <?php foreach ($types as $typeValue => $typeLabel): ?>
+                <option value="<?= htmlspecialchars((string) $typeValue, ENT_QUOTES, 'UTF-8') ?>"<?= $selected === (string) $typeValue ? ' selected' : '' ?>>
+                    <?= htmlspecialchars((string) $typeLabel, ENT_QUOTES, 'UTF-8') ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <?php
+}
+
+function voucher_toolbar_search_field(string $id, string $name, string $value, string $placeholder, string $label = 'Search'): void
+{
+    ?>
+    <div class="dir-field dir-field--search">
+        <label for="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></label>
+        <div class="dir-search">
+            <i class="ri-search-line" aria-hidden="true"></i>
+            <input type="text" id="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" name="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8') ?>" autocomplete="off">
+        </div>
+    </div>
+    <?php
 }
 
 function voucher_table_filter_script_url(): string
