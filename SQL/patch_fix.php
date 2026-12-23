@@ -6,10 +6,7 @@
  *    total_processing_time from first receive at Planning/CDS through cashier Processed by.
  * 2) Insert missing "Received by" action logs (and process_history lines) after
  *    "Returned by" when the return target's next hop is Forwarded by (back to the
- *    returner or onward reroute) and there was no receive in between. When the
- *    next hop is another "Returned by" from a different person (they used Return
- *    instead of Receive + Forward), convert that log to Received by and insert
- *    Forwarded by.
+ *    returner or onward reroute) and there was no receive in between.
  * 3) Correct process_history office labels using user_group (actor's registered office).
  * 4) Normalize stored amounts that are whole numbers (e.g. 15000 → 15000.00) across
  *    voucher tables.
@@ -19,12 +16,22 @@
  * 6) Remove consecutive duplicate "Received by" lines (same person) in
  *    process_history and action logs, and drop orphan Received by lines after
  *    Processed/Paid/Archived (e.g. PN-26-06-0067 trailing Sol Opena receive).
+ * 7) Rebuild voucher_action_logs.process_history per row so it stacks from the
+ *    first action through that row's own action and action_by (PN-26-11-1982).
+ *    voucher_tracking.process_history is set to that same full stack (the latest
+ *    action-log row). Where a Returned by is followed by another Returned by
+ *    from a different person, convert the second log to Received by that target
+ *    and, when the voucher continues to someone else (return, return, received),
+ *    insert Forwarded by the target before that next hop. Where a Received by
+ *    is followed by another Received by from a different person with no forward
+ *    between them (PN-26-11-1982), insert Forwarded by the first receiver.
  *
  * Usage (CLI):
  *   c:\xampp\php\php.exe SQL/patch_fix.php           # dry-run
  *   c:\xampp\php\php.exe SQL/patch_fix.php --apply   # commit
  *   c:\xampp\php\php.exe SQL/patch_fix.php --only=receive --apply
- *   c:\xampp\php\php.exe SQL/patch_fix.php --only=dup_receive --apply
+ *   c:\xampp\php\php.exe SQL/patch_fix.php --only=stack --apply
+ *   c:\xampp\php\php.exe SQL/patch_fix.php --only=stack --pn=PN-26-11-1982 --apply
  *
  * Browser UI:
  *   http://localhost/vtrams/SQL/patch_fix_ui.php
@@ -61,8 +68,23 @@ if ($isCli) {
 } else {
     $only = strtolower(trim((string) ($_GET['only'] ?? '')));
 }
-if (!in_array($only, ['', 'all', 'processed', 'receive', 'dup_receive', 'offices', 'amounts', 'remarks'], true)) {
+if (!in_array($only, ['', 'all', 'processed', 'receive', 'dup_receive', 'offices', 'amounts', 'remarks', 'stack'], true)) {
     $only = '';
+}
+
+$onlyPn = '';
+if ($isCli) {
+    foreach ($argv ?? [] as $arg) {
+        if (str_starts_with((string) $arg, '--pn=')) {
+            $onlyPn = trim(substr((string) $arg, 5));
+            break;
+        }
+    }
+} else {
+    $onlyPn = trim((string) ($_GET['pn'] ?? ''));
+}
+if ($onlyPn !== '') {
+    $GLOBALS['PATCH_FIX_ONLY_PN'] = $onlyPn;
 }
 
 if (!$isCli && !$embed && $_GET === []) {
@@ -272,7 +294,6 @@ const PROCESS_HISTORY_OFFICE_TABLES = [
     'voucher_archives',
     'voucher_temp',
     'voucher_tracking',
-    'voucher_action_logs',
 ];
 
 /**
@@ -1219,10 +1240,6 @@ function fix_missing_receive_after_return(PDO $pdo, bool $apply): array
             :coa_subsection
         )
     ");
-    $updateActionStmt = $pdo->prepare(
-        'UPDATE voucher_action_logs SET action = :action WHERE id = :id'
-    );
-
     $officeCache = [];
     foreach ($processingNos as $pnIndex => $processingNo) {
         $processingNo = trim((string) $processingNo);
@@ -1260,146 +1277,6 @@ function fix_missing_receive_after_return(PDO $pdo, bool $apply): array
 
             $reply = patch_next_return_reply($logs, (int) $returnIndex);
             if ($reply === null) {
-                $mistaken = patch_next_mistaken_return_reply($logs, (int) $returnIndex);
-                if ($mistaken === null) {
-                    continue;
-                }
-
-                $mistakenLog = $mistaken['log'];
-                $mistakenIndex = (int) $mistaken['index'];
-                $actor = trim((string) ($mistakenLog['action_by'] ?? ''));
-                if ($actor === '') {
-                    continue;
-                }
-
-                $untilIndex = count($logs);
-                for ($k = $mistakenIndex + 1, $logCount = count($logs); $k < $logCount; $k++) {
-                    $kind = patch_action_kind((string) ($logs[$k]['action'] ?? ''));
-                    if ($kind !== 'other') {
-                        $untilIndex = $k;
-                        break;
-                    }
-                }
-
-                $actorReturnOccurrence = 0;
-                for ($k = 0; $k < $mistakenIndex; $k++) {
-                    if (
-                        patch_is_returned_action((string) ($logs[$k]['action'] ?? ''))
-                        && patch_names_match(trim((string) ($logs[$k]['action_by'] ?? '')), $actor)
-                    ) {
-                        $actorReturnOccurrence++;
-                    }
-                }
-
-                $actionFrom = trim((string) ($mistakenLog['action_from'] ?? ''));
-                if ($actionFrom === '') {
-                    $actionFrom = trim((string) ($returnLog['action_from'] ?? ''));
-                }
-                $officeFrom = trim((string) ($mistakenLog['office_from'] ?? ''));
-                if ($officeFrom === '') {
-                    $officeFrom = trim((string) ($returnLog['office_to'] ?? ''));
-                }
-                $officeTo = trim((string) ($mistakenLog['office_to'] ?? ''));
-                if ($officeTo === '') {
-                    $officeTo = trim((string) ($returnLog['office_from'] ?? ''));
-                }
-                $officeKey = strtolower($actor) . '|' . $officeFrom . '|' . $officeTo;
-                if (!isset($officeCache[$officeKey])) {
-                    $officeCache[$officeKey] = voucher_tracking_resolve_office_for_history(
-                        $pdo,
-                        $actor,
-                        $officeFrom,
-                        $officeTo
-                    );
-                }
-                $historyOffice = $officeCache[$officeKey];
-                $historyOffice = $historyOffice !== '' ? $historyOffice : ($officeFrom !== '' ? $officeFrom : $officeTo);
-                $receiveAction = 'Received by: ' . $actor;
-                $forwardAction = 'Forwarded by: ' . $actor;
-                $receiveLine = build_history_line(
-                    $actor,
-                    $receiveAction,
-                    $actionFrom !== '' ? $actionFrom : 'TBD',
-                    $historyOffice
-                );
-                $forwardLine = build_history_line(
-                    $actor,
-                    $forwardAction,
-                    $actionFrom !== '' ? $actionFrom : 'TBD',
-                    $historyOffice
-                );
-                $newHistory = patch_history_convert_nth_actor_return_to_receive_forward(
-                    $history,
-                    $actor,
-                    $actorReturnOccurrence,
-                    $receiveLine,
-                    $forwardLine
-                );
-                $needsHistory = $newHistory !== $history;
-                $needsReceiveConvert = patch_is_returned_action((string) ($mistakenLog['action'] ?? ''));
-                $needsForwardLog = !patch_forward_log_exists($logs, $mistakenIndex, $untilIndex, $actor);
-
-                if (!$needsReceiveConvert && !$needsForwardLog && !$needsHistory) {
-                    continue;
-                }
-
-                if (!$voucherLogged) {
-                    $voucherLogged = true;
-                    $updatedVouchers++;
-                }
-
-                $logId = (int) ($mistakenLog['id'] ?? 0);
-                if ($needsReceiveConvert) {
-                    out("  {$processingNo}: convert Returned by {$actor} → Received by {$actor}");
-                    if ($apply && $logId > 0) {
-                        $updateActionStmt->bindValue(':action', $receiveAction, PDO::PARAM_STR);
-                        $updateActionStmt->bindValue(':id', $logId, PDO::PARAM_INT);
-                        $updateActionStmt->execute();
-                    }
-                    $logs[$mistakenIndex]['action'] = $receiveAction;
-                    $convertedReturns++;
-                }
-
-                if ($needsForwardLog) {
-                    $nextAt = (string) ($logs[$untilIndex]['datetime_action'] ?? '');
-                    $forwardAt = patch_forward_datetime((string) ($mistakenLog['datetime_action'] ?? ''), $nextAt);
-                    out("  {$processingNo}: insert Forwarded by {$actor} after Received by {$actor}");
-                    if ($apply) {
-                        $source = $mistakenLog;
-                        $insertStmt->execute([
-                            ':processing_no' => $processingNo,
-                            ':ors_no' => (string) ($source['ors_no'] ?? $returnLog['ors_no'] ?? 'TBD'),
-                            ':ada_check_no' => (string) ($source['ada_check_no'] ?? $returnLog['ada_check_no'] ?? 'TBD'),
-                            ':dv_no' => (string) ($source['dv_no'] ?? $returnLog['dv_no'] ?? 'TBD'),
-                            ':payee' => (string) ($source['payee'] ?? $returnLog['payee'] ?? ''),
-                            ':address' => (string) ($source['address'] ?? $returnLog['address'] ?? ''),
-                            ':tin_employee_no' => (string) ($source['tin_employee_no'] ?? $returnLog['tin_employee_no'] ?? ''),
-                            ':particulars' => (string) ($source['particulars'] ?? $returnLog['particulars'] ?? ''),
-                            ':amount' => ensure_amount_two_decimals((string) ($source['amount'] ?? $returnLog['amount'] ?? '0')),
-                            ':voucher_type' => (string) ($source['voucher_type'] ?? $returnLog['voucher_type'] ?? ''),
-                            ':voucher_date' => (string) ($source['voucher_date'] ?? $returnLog['voucher_date'] ?? ''),
-                            ':remarks' => '',
-                            ':encoded_by' => (string) ($source['encoded_by'] ?? $returnLog['encoded_by'] ?? ''),
-                            ':action' => $forwardAction,
-                            ':action_by' => $actor,
-                            ':action_from' => $actionFrom,
-                            ':datetime_action' => $forwardAt,
-                            ':office_from' => $officeFrom,
-                            ':office_to' => $officeTo !== '' ? $officeTo : $officeFrom,
-                            ':coa_options' => $source['coa_options'] ?? $returnLog['coa_options'] ?? null,
-                            ':coa_category' => $source['coa_category'] ?? $returnLog['coa_category'] ?? null,
-                            ':coa_subsection' => $source['coa_subsection'] ?? $returnLog['coa_subsection'] ?? null,
-                        ]);
-                    }
-                    $insertedForwards++;
-                }
-
-                if ($needsHistory) {
-                    out("  {$processingNo}: convert process_history Returned by {$actor} to Received by + Forwarded by");
-                    $history = $newHistory;
-                    $historyChanged = true;
-                }
-
                 continue;
             }
 
@@ -1830,6 +1707,572 @@ function fix_duplicate_consecutive_receives(PDO $pdo, bool $apply): array
     ];
 }
 
+function patch_history_identity(string $name, string $action): string
+{
+    return strtolower(trim($name)) . "\n" . strtolower(trim($action));
+}
+
+/**
+ * Prefer a history that starts at the first action log, then the longest one.
+ *
+ * @param list<array<string, mixed>> $logs
+ */
+function patch_best_history_source(array $logs, string $trackingHistory): string
+{
+    $firstName = trim((string) ($logs[0]['action_by'] ?? ''));
+    $firstAction = trim((string) ($logs[0]['action'] ?? ''));
+    $candidates = [];
+    $trackingHistory = normalize_process_history($trackingHistory);
+    if ($trackingHistory !== '') {
+        $candidates[] = $trackingHistory;
+    }
+    foreach ($logs as $log) {
+        $history = normalize_process_history((string) ($log['process_history'] ?? ''));
+        if ($history !== '') {
+            $candidates[] = $history;
+        }
+    }
+
+    $best = '';
+    $bestScore = -1;
+    foreach ($candidates as $history) {
+        $lines = parse_history_lines($history);
+        if ($lines === []) {
+            continue;
+        }
+        $startsAtFirst = patch_names_match($lines[0]['name'], $firstName)
+            && strcasecmp($lines[0]['action'], $firstAction) === 0;
+        $score = count($lines) + ($startsAtFirst ? 100000 : 0);
+        if ($score > $bestScore) {
+            $bestScore = $score;
+            $best = $history;
+        }
+    }
+
+    return $best;
+}
+
+/**
+ * @return array<string, list<string>>
+ */
+function patch_history_line_pool(string $history): array
+{
+    $pool = [];
+    foreach (parse_history_lines($history) as $line) {
+        if ($line['name'] === '' || $line['action'] === '') {
+            continue;
+        }
+        $pool[patch_history_identity($line['name'], $line['action'])][] = build_history_line(
+            $line['name'],
+            $line['action'],
+            $line['section'] !== '' ? $line['section'] : 'TBD',
+            $line['office'] !== '' ? $line['office'] : 'TBD'
+        );
+    }
+
+    return $pool;
+}
+
+/**
+ * @param array<string, array{0: string, 1: string}> $cache
+ */
+function patch_synthesize_history_line(PDO $pdo, array $log, array &$cache): string
+{
+    $name = trim((string) ($log['action_by'] ?? ''));
+    $action = trim((string) ($log['action'] ?? ''));
+    $actionFrom = trim((string) ($log['action_from'] ?? ''));
+    $officeFrom = trim((string) ($log['office_from'] ?? ''));
+    $officeTo = trim((string) ($log['office_to'] ?? ''));
+    $cacheKey = strtolower($name) . '|' . $actionFrom . '|' . $officeFrom . '|' . $officeTo;
+    if (!isset($cache[$cacheKey])) {
+        $section = voucher_tracking_resolve_action_from_for_history($pdo, $name, $actionFrom);
+        $office = voucher_tracking_resolve_office_for_history($pdo, $name, $officeFrom, $officeTo);
+        $cache[$cacheKey] = [
+            $section !== '' ? $section : ($actionFrom !== '' ? $actionFrom : 'TBD'),
+            $office !== '' ? $office : ($officeTo !== '' ? $officeTo : ($officeFrom !== '' ? $officeFrom : 'TBD')),
+        ];
+    }
+
+    return build_history_line($name, $action, $cache[$cacheKey][0], $cache[$cacheKey][1]);
+}
+
+/**
+ * Return followed by Return from the target: that second action is a receive,
+ * plus a forward when another person acts next (return, return, received).
+ *
+ * @param list<array<string, mixed>> $logs
+ * @return array{converted: int, forwards: int}
+ */
+function patch_repair_return_then_return(
+    PDO $pdo,
+    string $processingNo,
+    array &$logs,
+    bool $apply,
+    PDOStatement $updateActionStmt,
+    PDOStatement $insertStmt
+): array {
+    $converted = 0;
+    $forwards = 0;
+    $index = 0;
+
+    while ($index < count($logs)) {
+        if (!patch_is_returned_action((string) ($logs[$index]['action'] ?? ''))) {
+            $index++;
+            continue;
+        }
+
+        $mistaken = patch_next_mistaken_return_reply($logs, $index);
+        if ($mistaken === null) {
+            $index++;
+            continue;
+        }
+
+        $targetIndex = (int) $mistaken['index'];
+        $actor = trim((string) ($logs[$targetIndex]['action_by'] ?? ''));
+        if ($actor === '') {
+            $index++;
+            continue;
+        }
+
+        $receiveAction = 'Received by: ' . $actor;
+        $logId = (int) ($logs[$targetIndex]['id'] ?? 0);
+        out("  {$processingNo}: convert Returned by {$actor} → Received by {$actor}");
+        if ($apply && $logId > 0) {
+            $updateActionStmt->bindValue(':action', $receiveAction, PDO::PARAM_STR);
+            $updateActionStmt->bindValue(':id', $logId, PDO::PARAM_INT);
+            $updateActionStmt->execute();
+        }
+        $logs[$targetIndex]['action'] = $receiveAction;
+        $converted++;
+
+        $nextIndex = null;
+        for ($cursor = $targetIndex + 1, $logCount = count($logs); $cursor < $logCount; $cursor++) {
+            if (patch_action_kind((string) ($logs[$cursor]['action'] ?? '')) === 'other') {
+                continue;
+            }
+            $nextIndex = $cursor;
+            break;
+        }
+
+        $needsForward = false;
+        if ($nextIndex !== null) {
+            $nextActor = trim((string) ($logs[$nextIndex]['action_by'] ?? ''));
+            $nextKind = patch_action_kind((string) ($logs[$nextIndex]['action'] ?? ''));
+            $alreadyForward = $nextKind === 'forward' && patch_names_match($nextActor, $actor);
+            if (!$alreadyForward && $nextActor !== '' && !patch_names_match($nextActor, $actor)) {
+                $needsForward = !patch_forward_log_exists($logs, $targetIndex, $nextIndex, $actor);
+            }
+        }
+
+        if ($needsForward && $nextIndex !== null) {
+            $officeTo = trim((string) ($logs[$nextIndex]['office_from'] ?? ''));
+            if ($officeTo === '') {
+                $officeTo = trim((string) ($logs[$targetIndex]['office_to'] ?? ''));
+            }
+            patch_queue_forward_log(
+                $pdo,
+                $processingNo,
+                $logs,
+                $targetIndex,
+                $targetIndex + 1,
+                (string) ($logs[$nextIndex]['datetime_action'] ?? ''),
+                $officeTo,
+                $apply,
+                $insertStmt
+            );
+            $forwards++;
+        }
+
+        $index = $targetIndex + 1;
+    }
+
+    return [
+        'converted' => $converted,
+        'forwards' => $forwards,
+    ];
+}
+
+/**
+ * Insert Forwarded by the receiver immediately before the next person's receive.
+ *
+ * @param list<array<string, mixed>> $logs
+ */
+function patch_queue_forward_log(
+    PDO $pdo,
+    string $processingNo,
+    array &$logs,
+    int $sourceIndex,
+    int $insertAt,
+    string $nextAt,
+    string $officeTo,
+    bool $apply,
+    PDOStatement $insertStmt
+): void {
+    $actor = trim((string) ($logs[$sourceIndex]['action_by'] ?? ''));
+    $forwardAction = 'Forwarded by: ' . $actor;
+    $prevAt = (string) ($logs[max(0, $insertAt - 1)]['datetime_action'] ?? $logs[$sourceIndex]['datetime_action'] ?? '');
+    $forwardAt = patch_forward_datetime($prevAt, $nextAt);
+    $newLog = $logs[$sourceIndex];
+    $newLog['id'] = 0;
+    $newLog['action'] = $forwardAction;
+    $newLog['datetime_action'] = $forwardAt;
+    $newLog['office_to'] = $officeTo;
+    $newLog['process_history'] = '';
+    $newLog['remarks'] = '';
+    out("  {$processingNo}: insert Forwarded by {$actor} after Received by {$actor}");
+    if ($apply) {
+        $insertStmt->execute([
+            ':processing_no' => $processingNo,
+            ':ors_no' => (string) ($newLog['ors_no'] ?? 'TBD'),
+            ':ada_check_no' => (string) ($newLog['ada_check_no'] ?? 'TBD'),
+            ':dv_no' => (string) ($newLog['dv_no'] ?? 'TBD'),
+            ':payee' => (string) ($newLog['payee'] ?? ''),
+            ':address' => (string) ($newLog['address'] ?? ''),
+            ':tin_employee_no' => (string) ($newLog['tin_employee_no'] ?? ''),
+            ':particulars' => (string) ($newLog['particulars'] ?? ''),
+            ':amount' => ensure_amount_two_decimals((string) ($newLog['amount'] ?? '0')),
+            ':voucher_type' => (string) ($newLog['voucher_type'] ?? ''),
+            ':voucher_date' => (string) ($newLog['voucher_date'] ?? ''),
+            ':remarks' => '',
+            ':encoded_by' => (string) ($newLog['encoded_by'] ?? ''),
+            ':action' => $forwardAction,
+            ':action_by' => $actor,
+            ':action_from' => (string) ($newLog['action_from'] ?? ''),
+            ':datetime_action' => $forwardAt,
+            ':office_from' => (string) ($newLog['office_from'] ?? ''),
+            ':office_to' => $officeTo,
+            ':coa_options' => $newLog['coa_options'] ?? null,
+            ':coa_category' => $newLog['coa_category'] ?? null,
+            ':coa_subsection' => $newLog['coa_subsection'] ?? null,
+        ]);
+        $newLog['id'] = (int) $pdo->lastInsertId();
+    }
+    array_splice($logs, $insertAt, 0, [$newLog]);
+}
+
+/**
+ * Received by one person, then Received by someone else, with no Forwarded by
+ * the first receiver in between.
+ *
+ * @param list<array<string, mixed>> $logs
+ */
+function patch_repair_receive_then_receive(
+    PDO $pdo,
+    string $processingNo,
+    array &$logs,
+    bool $apply,
+    PDOStatement $insertStmt
+): int {
+    $forwards = 0;
+    $index = 0;
+
+    while ($index < count($logs)) {
+        if (patch_action_kind((string) ($logs[$index]['action'] ?? '')) !== 'receive') {
+            $index++;
+            continue;
+        }
+
+        $actor = trim((string) ($logs[$index]['action_by'] ?? ''));
+        if ($actor === '') {
+            $index++;
+            continue;
+        }
+
+        $nextIndex = null;
+        for ($cursor = $index + 1, $logCount = count($logs); $cursor < $logCount; $cursor++) {
+            if (patch_action_kind((string) ($logs[$cursor]['action'] ?? '')) === 'other') {
+                continue;
+            }
+            $nextIndex = $cursor;
+            break;
+        }
+        if ($nextIndex === null) {
+            break;
+        }
+
+        $nextActor = trim((string) ($logs[$nextIndex]['action_by'] ?? ''));
+        $nextKind = patch_action_kind((string) ($logs[$nextIndex]['action'] ?? ''));
+        if (
+            $nextKind !== 'receive'
+            || $nextActor === ''
+            || patch_names_match($nextActor, $actor)
+            || patch_forward_log_exists($logs, $index, $nextIndex, $actor)
+        ) {
+            $index++;
+            continue;
+        }
+
+        $officeTo = trim((string) ($logs[$nextIndex]['office_from'] ?? ''));
+        if ($officeTo === '') {
+            $officeTo = trim((string) ($logs[$index]['office_to'] ?? ''));
+        }
+        patch_queue_forward_log(
+            $pdo,
+            $processingNo,
+            $logs,
+            $index,
+            $nextIndex,
+            (string) ($logs[$nextIndex]['datetime_action'] ?? ''),
+            $officeTo,
+            $apply,
+            $insertStmt
+        );
+        $forwards++;
+        $index = $nextIndex + 1;
+    }
+
+    return $forwards;
+}
+
+/**
+ * Each action-log row keeps process_history stacked through its own action.
+ * voucher_tracking.process_history is written to the same text as the latest
+ * action-log row. Vouchers whose logs are entirely blank are left alone unless
+ * a return-then-return or receive-then-receive repair changed their actions.
+ *
+ * @return array{vouchers: int, history_rows: int, converted_returns: int, inserted_forwards: int, tracking_rows: int}
+ */
+function fix_action_log_history_stack(PDO $pdo, bool $apply): array
+{
+    $vouchers = 0;
+    $historyRows = 0;
+    $convertedReturns = 0;
+    $insertedForwards = 0;
+    $trackingRows = 0;
+
+    if (!empty($GLOBALS['PATCH_FIX_ONLY_PN'])) {
+        $onlyPn = trim((string) $GLOBALS['PATCH_FIX_ONLY_PN']);
+        $processingNos = $onlyPn !== '' ? [$onlyPn] : [];
+    } else {
+        $processingNos = $pdo->query(
+            "SELECT DISTINCT processing_no
+             FROM voucher_action_logs
+             WHERE TRIM(COALESCE(processing_no, '')) <> ''
+               AND (
+                    TRIM(COALESCE(process_history, '')) <> ''
+                    OR action LIKE 'Returned%'
+               )"
+        )?->fetchAll(PDO::FETCH_COLUMN) ?? [];
+        $processingNos = array_values(array_unique(array_filter(array_map(
+            static fn ($pn): string => trim((string) $pn),
+            $processingNos
+        ))));
+    }
+
+    $totalPn = count($processingNos);
+    out("Scanning {$totalPn} processing_no(s) for per-row process_history stacks and return-then-return logs...");
+    if ($processingNos === []) {
+        return [
+            'vouchers' => 0,
+            'history_rows' => 0,
+            'converted_returns' => 0,
+            'inserted_forwards' => 0,
+            'tracking_rows' => 0,
+        ];
+    }
+
+    $logColumns = patch_table_columns($pdo, 'voucher_action_logs') ?? [];
+    $logSelectCols = [
+        'id', 'processing_no', 'action', 'action_by', 'action_from', 'datetime_action',
+        'office_from', 'office_to', 'process_history', 'ors_no', 'ada_check_no', 'dv_no',
+        'payee', 'address', 'tin_employee_no', 'particulars', 'amount', 'voucher_type',
+        'voucher_date', 'encoded_by', 'remarks', 'coa_options', 'coa_category', 'coa_subsection',
+    ];
+    $logSelectCols = array_values(array_filter(
+        $logSelectCols,
+        static fn (string $col): bool => isset($logColumns[$col])
+    ));
+    $logSelectSql = $logSelectCols === []
+        ? '*'
+        : implode(', ', array_map(static fn (string $col): string => '`' . $col . '`', $logSelectCols));
+
+    $updateHistoryStmt = $pdo->prepare(
+        'UPDATE voucher_action_logs SET process_history = :process_history WHERE id = :id'
+    );
+    $updateActionStmt = $pdo->prepare(
+        'UPDATE voucher_action_logs SET action = :action WHERE id = :id'
+    );
+    $updateTrackingStmt = $pdo->prepare(
+        'UPDATE voucher_tracking
+         SET process_history = :process_history
+         WHERE processing_no = :processing_no
+           AND COALESCE(process_history, \'\') <> :process_history_where'
+    );
+    $insertStmt = $pdo->prepare("
+        INSERT INTO voucher_action_logs (
+            processing_no, ors_no, ada_check_no, dv_no, payee, address, tin_employee_no,
+            particulars, amount, voucher_type, voucher_date, remarks, encoded_by, action,
+            action_by, action_from, datetime_action, office_from, office_to, coa_options,
+            coa_category, coa_subsection
+        ) VALUES (
+            :processing_no, :ors_no, :ada_check_no, :dv_no, :payee, :address, :tin_employee_no,
+            :particulars, :amount, :voucher_type, :voucher_date, :remarks, :encoded_by, :action,
+            :action_by, :action_from, :datetime_action, :office_from, :office_to, :coa_options,
+            :coa_category, :coa_subsection
+        )
+    ");
+
+    $labelCache = [];
+    foreach (patch_chunks($processingNos, 200) as $chunkIndex => $chunk) {
+        out('  loading chunk ' . ($chunkIndex + 1) . ' (' . count($chunk) . ' processing_no)...');
+        $placeholders = implode(',', array_fill(0, count($chunk), '?'));
+        $logsByPn = [];
+        $trackingHistory = [];
+
+        $logStmt = $pdo->prepare(
+            "SELECT {$logSelectSql}
+             FROM voucher_action_logs
+             WHERE processing_no IN ({$placeholders})
+             ORDER BY processing_no ASC, datetime_action ASC, id ASC"
+        );
+        foreach ($chunk as $bindIndex => $processingNoBind) {
+            $logStmt->bindValue($bindIndex + 1, $processingNoBind, PDO::PARAM_STR);
+        }
+        $logStmt->execute();
+        while ($row = $logStmt->fetch(PDO::FETCH_ASSOC)) {
+            $pn = trim((string) ($row['processing_no'] ?? ''));
+            if ($pn !== '') {
+                $logsByPn[$pn][] = $row;
+            }
+        }
+
+        $histStmt = $pdo->prepare(
+            "SELECT processing_no, process_history
+             FROM voucher_tracking
+             WHERE processing_no IN ({$placeholders})"
+        );
+        foreach ($chunk as $bindIndex => $processingNoBind) {
+            $histStmt->bindValue($bindIndex + 1, $processingNoBind, PDO::PARAM_STR);
+        }
+        $histStmt->execute();
+        while ($row = $histStmt->fetch(PDO::FETCH_ASSOC)) {
+            $pn = trim((string) ($row['processing_no'] ?? ''));
+            if ($pn !== '') {
+                $trackingHistory[$pn] = normalize_process_history((string) ($row['process_history'] ?? ''));
+            }
+        }
+
+        foreach ($chunk as $processingNo) {
+            $logs = $logsByPn[$processingNo] ?? [];
+            if ($logs === []) {
+                continue;
+            }
+
+            $anyHistory = false;
+            foreach ($logs as $log) {
+                if (normalize_process_history((string) ($log['process_history'] ?? '')) !== '') {
+                    $anyHistory = true;
+                    break;
+                }
+            }
+
+            $repair = patch_repair_return_then_return(
+                $pdo,
+                $processingNo,
+                $logs,
+                $apply,
+                $updateActionStmt,
+                $insertStmt
+            );
+            $receiveForwards = patch_repair_receive_then_receive(
+                $pdo,
+                $processingNo,
+                $logs,
+                $apply,
+                $insertStmt
+            );
+            $convertedReturns += $repair['converted'];
+            $insertedForwards += $repair['forwards'] + $receiveForwards;
+            if (!$anyHistory && $repair['converted'] === 0 && $repair['forwards'] === 0 && $receiveForwards === 0) {
+                continue;
+            }
+
+            $pool = patch_history_line_pool(patch_best_history_source(
+                $logs,
+                $trackingHistory[$processingNo] ?? ''
+            ));
+            $prefixLines = [];
+            $rowUpdates = [];
+
+            foreach ($logs as $log) {
+                $name = trim((string) ($log['action_by'] ?? ''));
+                $action = trim((string) ($log['action'] ?? ''));
+                if ($name === '' || $action === '') {
+                    continue;
+                }
+
+                $identity = patch_history_identity($name, $action);
+                if (!empty($pool[$identity])) {
+                    $line = array_shift($pool[$identity]);
+                } else {
+                    $line = patch_synthesize_history_line($pdo, $log, $labelCache);
+                }
+                $prefixLines[] = $line;
+                $expected = trim(implode("\n", $prefixLines));
+                $stored = normalize_process_history((string) ($log['process_history'] ?? ''));
+                if ($stored === $expected) {
+                    continue;
+                }
+
+                $rowUpdates[] = [
+                    'id' => (int) ($log['id'] ?? 0),
+                    'history' => $expected,
+                    'action' => $action,
+                ];
+            }
+
+            $fullHistory = trim(implode("\n", $prefixLines));
+            $trackingNow = $trackingHistory[$processingNo] ?? '';
+            $trackingChanged = $fullHistory !== '' && $trackingNow !== $fullHistory;
+
+            if ($rowUpdates === [] && !$trackingChanged && $repair['converted'] === 0 && $repair['forwards'] === 0 && $receiveForwards === 0) {
+                continue;
+            }
+
+            $vouchers++;
+            if ($rowUpdates !== []) {
+                out('  ' . $processingNo . ': restack ' . count($rowUpdates) . ' action-log process_history row(s) through each row\'s action');
+            }
+            foreach ($rowUpdates as $rowUpdate) {
+                if ($apply && $rowUpdate['id'] > 0) {
+                    $updateHistoryStmt->bindValue(':process_history', $rowUpdate['history'], PDO::PARAM_STR);
+                    $updateHistoryStmt->bindValue(':id', $rowUpdate['id'], PDO::PARAM_INT);
+                    $updateHistoryStmt->execute();
+                }
+                $historyRows++;
+            }
+
+            if ($trackingChanged) {
+                out("  {$processingNo}: set voucher_tracking.process_history to the latest action-log stack");
+                if (!empty($GLOBALS['PATCH_FIX_ONLY_PN'])) {
+                    out($fullHistory);
+                }
+                $trackingWasEmpty = ($trackingHistory[$processingNo] ?? '') === '';
+                if ($apply) {
+                    $updateTrackingStmt->bindValue(':process_history', $fullHistory, PDO::PARAM_STR);
+                    $updateTrackingStmt->bindValue(':process_history_where', $fullHistory, PDO::PARAM_STR);
+                    $updateTrackingStmt->bindValue(':processing_no', $processingNo, PDO::PARAM_STR);
+                    $updateTrackingStmt->execute();
+                    if ($trackingWasEmpty) {
+                        $trackingRows += $updateTrackingStmt->rowCount();
+                    }
+                } elseif ($trackingWasEmpty) {
+                    $trackingRows++;
+                }
+                $trackingRows += patch_history_update_tables($pdo, $processingNo, $fullHistory, $apply);
+            }
+        }
+    }
+
+    return [
+        'vouchers' => $vouchers,
+        'history_rows' => $historyRows,
+        'converted_returns' => $convertedReturns,
+        'inserted_forwards' => $insertedForwards,
+        'tracking_rows' => $trackingRows,
+    ];
+}
+
 function processed_log_exists(PDO $pdo, string $processingNo, string $actionBy): bool
 {
     $stmt = $pdo->prepare("
@@ -1865,7 +2308,7 @@ if (!$isCli) {
     }
 }
 
-out('Maintenance patch: Processed by logs + missing receive-after-return logs + process_history offices + amount decimals + combined remarks');
+out('Maintenance patch: Processed by logs + missing receive-after-return logs + per-row process_history stacks + process_history offices + amount decimals + combined remarks');
 out('Mode: ' . ($apply ? 'APPLY (updates will be saved)' : 'DRY-RUN (preview only; pass --apply or ?apply=1 to commit)'));
 if ($only !== '' && $only !== 'all') {
     out('Only: ' . $only);
@@ -1891,6 +2334,11 @@ $receiveHistoryRowsFixed = 0;
 $dupReceiveLogsDeleted = 0;
 $dupReceiveHistoryVouchersFixed = 0;
 $dupReceiveHistoryRowsFixed = 0;
+$stackVouchersFixed = 0;
+$stackHistoryRowsFixed = 0;
+$stackConvertedReturns = 0;
+$stackInsertedForwards = 0;
+$stackTrackingRowsFixed = 0;
 
 try {
     $archives = [];
@@ -2035,6 +2483,11 @@ try {
         &$dupReceiveLogsDeleted,
         &$dupReceiveHistoryVouchersFixed,
         &$dupReceiveHistoryRowsFixed,
+        &$stackVouchersFixed,
+        &$stackHistoryRowsFixed,
+        &$stackConvertedReturns,
+        &$stackInsertedForwards,
+        &$stackTrackingRowsFixed,
         $archives,
         $insertStmt,
         $trackingStmt,
@@ -2194,7 +2647,7 @@ try {
 
     if (patch_should_run('receive')) {
         out(str_repeat('-', 72));
-        out('Phase 2: missing Received by logs after Returned by (and Return-after-Return → Receive + Forward)');
+        out('Phase 2: missing Received by logs after Returned by, before the next Forwarded by');
         $receiveFix = fix_missing_receive_after_return($pdo, $apply);
         $receiveLogsInserted = $receiveFix['inserted_logs'];
         $receiveConvertedReturns = $receiveFix['converted_returns'];
@@ -2218,6 +2671,17 @@ try {
         $historyOfficeFix = fix_process_history_offices($pdo, $apply);
         $historyOfficeVouchersFixed = $historyOfficeFix['updated_vouchers'];
         $historyOfficeRowsFixed = $historyOfficeFix['updated_rows'];
+    }
+
+    if (patch_should_run('stack')) {
+        out(str_repeat('-', 72));
+        out('Phase 3b: stack each action-log process_history through that row\'s action, and fix return-then-return and receive-then-receive');
+        $stackFix = fix_action_log_history_stack($pdo, $apply);
+        $stackVouchersFixed = $stackFix['vouchers'];
+        $stackHistoryRowsFixed = $stackFix['history_rows'];
+        $stackConvertedReturns = $stackFix['converted_returns'];
+        $stackInsertedForwards = $stackFix['inserted_forwards'];
+        $stackTrackingRowsFixed = $stackFix['tracking_rows'];
     }
 
     if (patch_should_run('amounts')) {
@@ -2252,10 +2716,10 @@ try {
 
     out(str_repeat('-', 72));
     if (!$apply || $dryRun) {
-        out("Preview complete. Would insert {$insertedLogs} processed log(s), insert {$receiveLogsInserted} receive-after-return log(s), convert {$receiveConvertedReturns} mistaken Return log(s) to Receive and insert {$receiveInsertedForwards} Forward log(s) for {$receiveHistoryVouchersFixed} voucher(s) / {$receiveHistoryRowsFixed} history row(s), delete {$dupReceiveLogsDeleted} duplicate Received by log(s) and fix {$dupReceiveHistoryVouchersFixed} voucher(s) / {$dupReceiveHistoryRowsFixed} history row(s), update {$updatedArchives} archive history row(s), update {$updatedTracking} tracking row(s) ({$updatedProcessingTime} with total_processing_time), fix {$historyOfficeVouchersFixed} voucher(s) / {$historyOfficeRowsFixed} row(s) with process_history office labels, fix {$amountRowsFixed} amount row(s) ({$amountColumnsFixed} column value(s)), fix {$remarksVouchersFixed} voucher(s) / {$remarksRowsFixed} row(s) with combined remarks, skipped {$skipped}.");
+        out("Preview complete. Would insert {$insertedLogs} processed log(s), insert {$receiveLogsInserted} receive-after-return log(s) for {$receiveHistoryVouchersFixed} voucher(s) / {$receiveHistoryRowsFixed} history row(s), convert {$stackConvertedReturns} return-then-return log(s) to Receive and insert {$stackInsertedForwards} Forward log(s), restack {$stackHistoryRowsFixed} action-log history row(s) on {$stackVouchersFixed} voucher(s) / {$stackTrackingRowsFixed} shared history row(s), delete {$dupReceiveLogsDeleted} duplicate Received by log(s) and fix {$dupReceiveHistoryVouchersFixed} voucher(s) / {$dupReceiveHistoryRowsFixed} history row(s), update {$updatedArchives} archive history row(s), update {$updatedTracking} tracking row(s) ({$updatedProcessingTime} with total_processing_time), fix {$historyOfficeVouchersFixed} voucher(s) / {$historyOfficeRowsFixed} row(s) with process_history office labels, fix {$amountRowsFixed} amount row(s) ({$amountColumnsFixed} column value(s)), fix {$remarksVouchersFixed} voucher(s) / {$remarksRowsFixed} row(s) with combined remarks, skipped {$skipped}.");
         out('Re-run with --apply (CLI) or ?apply=1 (browser) to save. Use --dry-run to execute then roll back.');
     } else {
-        out("Done. Inserted {$insertedLogs} processed log(s), inserted {$receiveLogsInserted} receive-after-return log(s), converted {$receiveConvertedReturns} mistaken Return log(s) to Receive and inserted {$receiveInsertedForwards} Forward log(s) for {$receiveHistoryVouchersFixed} voucher(s) / {$receiveHistoryRowsFixed} history row(s), deleted {$dupReceiveLogsDeleted} duplicate Received by log(s) and fixed {$dupReceiveHistoryVouchersFixed} voucher(s) / {$dupReceiveHistoryRowsFixed} history row(s), updated {$updatedArchives} archive history row(s), updated {$updatedTracking} tracking row(s) ({$updatedProcessingTime} with total_processing_time), fixed {$historyOfficeVouchersFixed} voucher(s) / {$historyOfficeRowsFixed} row(s) with process_history office labels, fixed {$amountRowsFixed} amount row(s) ({$amountColumnsFixed} column value(s)), fixed {$remarksVouchersFixed} voucher(s) / {$remarksRowsFixed} row(s) with combined remarks, skipped {$skipped}.");
+        out("Done. Inserted {$insertedLogs} processed log(s), inserted {$receiveLogsInserted} receive-after-return log(s) for {$receiveHistoryVouchersFixed} voucher(s) / {$receiveHistoryRowsFixed} history row(s), converted {$stackConvertedReturns} return-then-return log(s) to Receive and inserted {$stackInsertedForwards} Forward log(s), restacked {$stackHistoryRowsFixed} action-log history row(s) on {$stackVouchersFixed} voucher(s) / {$stackTrackingRowsFixed} shared history row(s), deleted {$dupReceiveLogsDeleted} duplicate Received by log(s) and fixed {$dupReceiveHistoryVouchersFixed} voucher(s) / {$dupReceiveHistoryRowsFixed} history row(s), updated {$updatedArchives} archive history row(s), updated {$updatedTracking} tracking row(s) ({$updatedProcessingTime} with total_processing_time), fixed {$historyOfficeVouchersFixed} voucher(s) / {$historyOfficeRowsFixed} row(s) with process_history office labels, fixed {$amountRowsFixed} amount row(s) ({$amountColumnsFixed} column value(s)), fixed {$remarksVouchersFixed} voucher(s) / {$remarksRowsFixed} row(s) with combined remarks, skipped {$skipped}.");
     }
 } catch (Throwable $e) {
     out('Migration failed: ' . $e->getMessage());

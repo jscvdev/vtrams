@@ -163,7 +163,7 @@ require_once __DIR__ . '/../protected/core/components/security/security_headers.
     <div class="grid">
         <article class="card">
             <h2><i class="ri-stack-line"></i>All phases</h2>
-            <p>Run every maintenance step in order: processed logs, receive-after-return, duplicate receives, offices, amounts, remarks.</p>
+            <p>Run every maintenance step in order: processed logs, receive-after-return, duplicate receives, offices, per-row history stacks, amounts, remarks.</p>
             <div class="actions">
                 <button class="btn-preview" type="button" data-only="all" data-apply="0">Preview</button>
                 <button class="btn-apply" type="button" data-only="all" data-apply="1">Apply</button>
@@ -179,7 +179,7 @@ require_once __DIR__ . '/../protected/core/components/security/security_headers.
         </article>
         <article class="card">
             <h2><i class="ri-inbox-archive-line"></i>Receive after return</h2>
-            <p>Insert missing Received by after Returned by, and convert Return-after-Return (wrong re-forward) to Receive + Forward.</p>
+            <p>Insert missing Received by after Returned by when the next hop is Forwarded by and nobody received it in between.</p>
             <div class="actions">
                 <button class="btn-preview" type="button" data-only="receive" data-apply="0">Preview</button>
                 <button class="btn-apply" type="button" data-only="receive" data-apply="1">Apply</button>
@@ -191,6 +191,14 @@ require_once __DIR__ . '/../protected/core/components/security/security_headers.
             <div class="actions">
                 <button class="btn-preview" type="button" data-only="dup_receive" data-apply="0">Preview</button>
                 <button class="btn-apply" type="button" data-only="dup_receive" data-apply="1">Apply</button>
+            </div>
+        </article>
+        <article class="card">
+            <h2><i class="ri-list-ordered"></i>Action-log history stacks</h2>
+            <p>Rebuild each voucher_action_logs row so process_history stacks through that row’s action and action_by, and copy that same full stack onto voucher_tracking. Return followed by return becomes a receive of the target, plus a forward when the voucher moves on. Received followed by another person’s receive gets a forward in between (PN-26-11-1982).</p>
+            <div class="actions">
+                <button class="btn-preview" type="button" data-only="stack" data-apply="0">Preview</button>
+                <button class="btn-apply" type="button" data-only="stack" data-apply="1">Apply</button>
             </div>
         </article>
         <article class="card">
