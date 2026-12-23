@@ -1972,6 +1972,156 @@ function voucher_tracking_normalize_process_history(?string $value): string
 }
 
 /**
+ * Stored process_history line: NAME | action | section | office.
+ */
+function voucher_tracking_build_stored_history_line(
+    object $pdo,
+    string $action_by,
+    string $action,
+    string $action_from,
+    string $office_from,
+    string $office_to = ''
+): string {
+    $historySection = voucher_tracking_resolve_action_from_for_history($pdo, $action_by, $action_from);
+    $historyOffice = voucher_tracking_resolve_office_for_history($pdo, $action_by, $office_from, $office_to);
+
+    return trim($action_by) . ' | ' . trim($action) . ' | ' . trim($historySection) . ' | ' . trim($historyOffice);
+}
+
+/**
+ * Append one history line. A repeated last line is left as-is.
+ */
+function voucher_tracking_stack_process_history(string $base, string $line): string
+{
+    $base = voucher_tracking_normalize_process_history($base);
+    $line = trim($line);
+    if ($line === '' || trim(str_replace('|', '', $line)) === '') {
+        return $base;
+    }
+    if ($base === '') {
+        return $line;
+    }
+
+    $lines = preg_split('/\n/', $base) ?: [];
+    $last = trim((string) end($lines));
+    if ($last === $line) {
+        return $base;
+    }
+
+    return $base . "\n" . $line;
+}
+
+/**
+ * History through the latest action log. Tracking is used when that row has none.
+ */
+function voucher_tracking_previous_action_history(object $pdo, string $processing_no): string
+{
+    $processing_no = trim($processing_no);
+    if ($processing_no === '') {
+        return '';
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT process_history
+             FROM voucher_action_logs
+             WHERE processing_no = :processing_no
+             ORDER BY datetime_action DESC, id DESC
+             LIMIT 1'
+        );
+        $stmt->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
+        $stmt->execute();
+        $fromLog = voucher_tracking_normalize_process_history((string) $stmt->fetchColumn());
+        if ($fromLog !== '') {
+            return $fromLog;
+        }
+    } catch (PDOException) {
+        // process_history may be absent on a partial install.
+    }
+
+    return voucher_tracking_normalize_process_history(
+        (string) (voucher_tracking_fetch_process_history($pdo, $processing_no) ?? '')
+    );
+}
+
+/**
+ * Stack through this action. Pass $base when the caller already replaced tracking
+ * (retract resets it to the encode line before the retract log is written).
+ */
+function voucher_tracking_compose_action_process_history(
+    object $pdo,
+    string $processing_no,
+    string $action,
+    string $action_by,
+    string $action_from,
+    string $office_from,
+    string $office_to = '',
+    ?string $base = null
+): string {
+    $line = voucher_tracking_build_stored_history_line(
+        $pdo,
+        $action_by,
+        $action,
+        $action_from,
+        $office_from,
+        $office_to
+    );
+    $baseHistory = $base !== null
+        ? voucher_tracking_normalize_process_history($base)
+        : voucher_tracking_previous_action_history($pdo, $processing_no);
+
+    return voucher_tracking_stack_process_history($baseHistory, $line);
+}
+
+/**
+ * Copy one full stack onto voucher_tracking and the queue tables that already
+ * have this processing number. Action-log rows are not rewritten here: each row
+ * keeps the stack through its own action.
+ */
+function voucher_tracking_sync_stacked_process_history(object $pdo, string $processing_no, string $history): void
+{
+    $processing_no = trim($processing_no);
+    $history = voucher_tracking_normalize_process_history($history);
+    if ($processing_no === '' || $history === '') {
+        return;
+    }
+
+    $tables = [
+        'voucher_tracking',
+        'voucher_archives',
+        'voucher_incoming',
+        'voucher_receiving',
+        'voucher_sent',
+        'voucher_temp',
+        'vouchers',
+    ];
+
+    foreach ($tables as $table) {
+        try {
+            $existsStmt = $pdo->prepare(
+                "SELECT 1 FROM `{$table}` WHERE processing_no = :processing_no LIMIT 1"
+            );
+            $existsStmt->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
+            $existsStmt->execute();
+            if ($existsStmt->fetchColumn() === false) {
+                continue;
+            }
+
+            $updateStmt = $pdo->prepare(
+                "UPDATE `{$table}`
+                 SET process_history = :process_history
+                 WHERE processing_no = :processing_no"
+            );
+            $updateStmt->bindValue(':process_history', $history, PDO::PARAM_STR);
+            $updateStmt->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
+            $updateStmt->execute();
+        } catch (PDOException) {
+            // Table or process_history column may be absent on partial installs.
+        }
+    }
+}
+
+/**
  * Build one display-oriented process-history line from an action log row.
  * Format: NAME | ACTION | SECTION | OFFICE | DATETIME
  *

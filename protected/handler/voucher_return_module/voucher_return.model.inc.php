@@ -1526,7 +1526,9 @@ function voucher_retract_insert_request(
 }
 
 /**
- * Insert a retract row into voucher_action_logs only. Existing log rows are left unchanged.
+ * Insert a retract row. Its process_history stacks onto the reset tracking
+ * history, and voucher_tracking is set to that same stack. Older log rows stay
+ * as they are.
  */
 function voucher_retract_insert_action_log(
     object $pdo,
@@ -1542,6 +1544,19 @@ function voucher_retract_insert_action_log(
 ): bool {
     vouchers_amount_ensure_string_column($pdo);
     $amount = ensure_amount_two_decimals((string) ($fields['amount'] ?? ''));
+    $officeTo = '';
+    $process_history = voucher_tracking_compose_action_process_history(
+        $pdo,
+        $processing_no,
+        $action,
+        $action_by,
+        $action_from,
+        $office_from,
+        $officeTo,
+        voucher_tracking_normalize_process_history(
+            (string) (voucher_tracking_fetch_process_history($pdo, $processing_no) ?? '')
+        )
+    );
 
     $query = 'INSERT INTO voucher_action_logs (
                     processing_no,
@@ -1563,6 +1578,7 @@ function voucher_retract_insert_action_log(
                     office_to,
                     encoded_by,
                     remarks,
+                    process_history,
                     coa_options,
                     coa_category,
                     coa_subsection
@@ -1587,6 +1603,7 @@ function voucher_retract_insert_action_log(
                     :office_to,
                     :encoded_by,
                     :remarks,
+                    :process_history,
                     :coa_options,
                     :coa_category,
                     :coa_subsection
@@ -1596,7 +1613,6 @@ function voucher_retract_insert_action_log(
     $ors = 'TBD';
     $ada = 'TBD';
     $dv = 'TBD';
-    $officeTo = '';
     $coaNull = null;
     $tin = (string) ($fields['tin_employee_no'] ?? '');
     $payee = (string) ($fields['payee'] ?? '');
@@ -1624,12 +1640,17 @@ function voucher_retract_insert_action_log(
     $statement->bindValue(':office_to', $officeTo, PDO::PARAM_STR);
     $statement->bindValue(':encoded_by', $encoded_by, PDO::PARAM_STR);
     $statement->bindValue(':remarks', $remarks, PDO::PARAM_STR);
+    $statement->bindValue(':process_history', $process_history !== '' ? $process_history : null, $process_history !== '' ? PDO::PARAM_STR : PDO::PARAM_NULL);
     $statement->bindValue(':coa_options', $coaNull, PDO::PARAM_NULL);
     $statement->bindValue(':coa_category', $coaNull, PDO::PARAM_NULL);
     $statement->bindValue(':coa_subsection', $coaNull, PDO::PARAM_NULL);
     $statement->execute();
+    $inserted = $statement->rowCount() > 0;
+    if ($inserted && $process_history !== '') {
+        voucher_tracking_sync_stacked_process_history($pdo, $processing_no, $process_history);
+    }
 
-    return $statement->rowCount() > 0;
+    return $inserted;
 }
 
 /**

@@ -40,6 +40,18 @@ function voucher_document_user_action(
     $coa_category = $coaFields['coa_category'];
     $coa_subsection = $coaFields['coa_subsection'];
 
+    // Stack through this action before insert, so the new log row and
+    // voucher_tracking receive the same full history.
+    $process_history = voucher_tracking_compose_action_process_history(
+        $pdo,
+        $processing_no,
+        $action,
+        $action_by,
+        $action_from,
+        $office_from,
+        $office_to
+    );
+
     $query = "INSERT INTO voucher_action_logs (
                     processing_no,
                     ors_no,
@@ -60,6 +72,7 @@ function voucher_document_user_action(
                     office_to,
                     encoded_by,
                     remarks,
+                    process_history,
                     coa_options,
                     coa_category,
                     coa_subsection
@@ -84,6 +97,7 @@ function voucher_document_user_action(
                     :office_to,
                     :encoded_by,
                     :remarks,
+                    :process_history,
                     :coa_options,
                     :coa_category,
                     :coa_subsection
@@ -110,6 +124,7 @@ function voucher_document_user_action(
     $statement->bindParam(":office_to", $office_to);
     $statement->bindParam(":encoded_by", $encoded_by);
     $statement->bindParam(":remarks", $remarks);
+    $statement->bindValue(':process_history', $process_history !== '' ? $process_history : null, $process_history !== '' ? PDO::PARAM_STR : PDO::PARAM_NULL);
     $statement->bindValue(':coa_options', $coa_options, $coa_options === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
     $statement->bindValue(':coa_category', $coa_category, $coa_category === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
     $statement->bindValue(':coa_subsection', $coa_subsection, $coa_subsection === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
@@ -119,61 +134,8 @@ function voucher_document_user_action(
     $inserted = $statement->rowCount() > 0;
     voucher_coa_sync_tracking($pdo, $processing_no, $coa_options, $coa_category, $coa_subsection);
 
-    // When an action is logged, append
-    // "FULL EMPLOYEE NAME | action | section/unit/division | office"
-    // to process_history in all relevant voucher tables.
-    if ($inserted) {
-        $historySection = voucher_tracking_resolve_action_from_for_history($pdo, $action_by, $action_from);
-        $historyOffice = voucher_tracking_resolve_office_for_history($pdo, $action_by, $office_from, $office_to);
-        $history_line = trim($action_by) . ' | ' . trim($action) . ' | ' . trim($historySection) . ' | ' . trim($historyOffice);
-
-        // Protect against empty lines; still useful to record that something happened
-        if ($history_line !== ' |  |  | ') {
-            // Canonical row first, then queue tables. Skip tables with no matching row so
-            // InnoDB does not take next-key/gap locks on empty ranges (a common deadlock).
-            $tables = [
-                'voucher_tracking',
-                'voucher_archives',
-                'voucher_incoming',
-                'voucher_receiving',
-                'voucher_sent',
-                'voucher_temp',
-                'vouchers',
-            ];
-
-            foreach ($tables as $table) {
-                try {
-                    $existsStmt = $pdo->prepare(
-                        "SELECT 1 FROM `{$table}` WHERE processing_no = :processing_no LIMIT 1"
-                    );
-                    $existsStmt->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
-                    $existsStmt->execute();
-                    if ($existsStmt->fetchColumn() === false) {
-                        continue;
-                    }
-
-                    $sql = "
-                    UPDATE `{$table}`
-                    SET process_history = TRIM(BOTH '\n' FROM CONCAT(
-                        COALESCE(process_history, ''),
-                        CASE
-                            WHEN process_history IS NULL OR process_history = '' THEN ''
-                            ELSE '\n'
-                        END,
-                        :history_line
-                    ))
-                    WHERE processing_no = :processing_no
-                ";
-
-                    $updateStmt = $pdo->prepare($sql);
-                    $updateStmt->bindValue(':history_line', $history_line, PDO::PARAM_STR);
-                    $updateStmt->bindValue(':processing_no', $processing_no, PDO::PARAM_STR);
-                    $updateStmt->execute();
-                } catch (PDOException) {
-                    // Table or process_history column may be absent on partial installs.
-                }
-            }
-        }
+    if ($inserted && $process_history !== '') {
+        voucher_tracking_sync_stacked_process_history($pdo, $processing_no, $process_history);
     }
 
     return $inserted;
